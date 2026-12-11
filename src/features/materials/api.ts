@@ -1,13 +1,15 @@
-import { materialBranch, materialContents, materialDirectory, materialRepo, maxMaterialBytes, validMaterialName } from './contract';
+import { maxMaterialBytes, validMaterialName } from './contract';
 
-export interface Material { name: string; size: number; sha: string }
-export const downloadURL = (name: string) => `https://raw.githubusercontent.com/${materialRepo}/${materialBranch}/${materialDirectory}/${encodeURIComponent(name)}`;
+export interface Material { name: string; size: number; version: string }
+const libraryOrigin = import.meta.env.BASE_URL === '/' ? '' : (import.meta.env.VITE_TEACHER_PORTAL_URL || 'https://anita-learning-guild.netlify.app');
+const library = libraryOrigin.replace(/\/$/, '') + '/api/teacher/library';
+export const downloadURL = (name: string) => library + '?name=' + encodeURIComponent(name);
 export const formatSize = (bytes: number) => bytes < 1024 ? `${bytes} B` : bytes < 1024 ** 2 ? `${(bytes / 1024).toFixed(1)} KB` : `${(bytes / 1024 ** 2).toFixed(1)} MB`;
 export const fileFormat = (name: string) => name.match(/\.([a-z0-9]+)$/i)?.[1]?.toUpperCase();
 
 function check(response: Response, action: string) {
   if (response.ok) return;
-  if (response.status === 403 && response.headers.get('x-ratelimit-remaining') === '0') throw new Error('GitHub 查詢次數暫時用完了，請稍後再試。');
+  if (response.status === 429) throw new Error('查詢次數暫時用完了，請稍後再試。');
   throw new Error(`${action}（HTTP ${response.status}）`);
 }
 export const errorMessage = (error: unknown) => error instanceof TypeError ? '無法連線，請稍後再試。' : error instanceof Error ? error.message : '操作失敗，請稍後再試。';
@@ -33,8 +35,7 @@ export async function downloadMaterial(file: Material, signal: AbortSignal) {
 }
 
 export async function listMaterials(signal?: AbortSignal): Promise<Material[]> {
-  const response = await fetch(`${materialContents}?ref=${materialBranch}`, { headers: { Accept: 'application/vnd.github+json' }, signal });
-  if (response.status === 404) return [];
+  const response = await fetch(library, { signal, credentials: 'omit' });
   check(response, '載入失敗');
   return parseMaterials(await response.json().catch(() => null));
 }
@@ -45,8 +46,8 @@ function parseMaterials(data: unknown): Material[] {
   for (const item of data) {
     if (!item || typeof item !== 'object' || typeof item.type !== 'string') throw new Error('素材清單格式有誤，請稍後再試。');
     if (item.type !== 'file' || item.name === '.gitkeep') continue;
-    if (!validMaterialName(item.name) || typeof item.sha !== 'string' || !item.sha || typeof item.size !== 'number' || !Number.isFinite(item.size) || item.size < 0) throw new Error('素材清單格式有誤，請稍後再試。');
-    files.push({ name: item.name, sha: item.sha, size: item.size });
+    if (!validMaterialName(item.name) || typeof item.version !== 'string' || !item.version || typeof item.size !== 'number' || !Number.isFinite(item.size) || item.size < 0) throw new Error('素材清單格式有誤，請稍後再試。');
+    files.push({ name: item.name, version: item.version, size: item.size });
   }
   return files.sort((a, b) => a.name.localeCompare(b.name, 'zh-Hant'));
 }
@@ -98,7 +99,7 @@ export async function uploadMaterial(file: File, signal: AbortSignal) {
 
 export async function deleteMaterial(file: Material, signal: AbortSignal) {
   if (!validMaterialName(file.name)) throw new Error('檔名不合法。');
-  if (!file.sha) throw new Error('無法確認現有檔案，請重新整理後再試。');
+  if (!file.version) throw new Error('無法確認現有檔案，請重新整理後再試。');
   await teacherRequest('materials', { method: 'DELETE', headers: { 'Content-Type': 'application/json' }, signal,
-    body: JSON.stringify({ name: file.name, sha: file.sha }) });
+    body: JSON.stringify({ name: file.name, version: file.version }) });
 }

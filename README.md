@@ -31,7 +31,7 @@
 | `TEACHER_FIREBASE_PROJECT_ID`、`TEACHER_FIREBASE_API_KEY`、`TEACHER_FIREBASE_APP_ID` | Firebase 網頁應用程式設定中的 `projectId`、`apiKey`、`appId`。 |
 | `TEACHER_ADMIN_EMAILS` | 以逗號分隔的管理員 Google 帳號。 |
 | `TEACHER_SESSION_SECRET` | 至少 32 位元組的隨機簽署密鑰。 |
-| `TEACHER_GITHUB_TOKEN` | 僅在伺服器使用，需對本站儲存庫有 Contents 讀寫權限。 |
+| `TEACHER_R2_STORAGE` | 伺服器專用 JSON，包含 `account`（Cloudflare 帳戶 ID）、`bucket`、`accessKeyId`、`secretAccessKey`。金鑰只授權教材桶的物件讀寫。 |
 
 GitHub Pages 的公開教學內容可獨立部署。設定 GitHub Actions 的儲存庫變數 `TEACHER_PORTAL_URL` 為 Netlify 教學網站的 HTTPS origin，GitHub Pages 上的老師工具登入便會前往同一個登入服務。檔案上限由[素材契約](src/features/materials/contract.ts)設定，以符合 [Netlify Functions 請求大小限制](https://docs.netlify.com/build/functions/configuration/)。
 

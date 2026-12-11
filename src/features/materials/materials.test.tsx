@@ -6,7 +6,7 @@ import { Downloads } from './Downloads';
 import { Upload } from './Upload';
 import { fileToBase64, listMaterials, uploadMaterial } from './api';
 
-const file = { type: 'file', name: '教材 #1.txt', sha: 'old-sha', size: 2048 };
+const file = { type: 'file', name: '教材 #1.txt', version: 'old-sha', size: 2048 };
 const response = (data: unknown, status = 200, headers = {}) => Response.json(data, { status, headers });
 afterEach(() => { cleanup(); vi.restoreAllMocks(); vi.unstubAllGlobals(); localStorage.clear(); });
 function setupUpload(onExpired = vi.fn()) { return render(<StrictMode><Upload onExpired={onExpired} /></StrictMode>); }
@@ -30,8 +30,8 @@ it('檔名作純文字呈現並編碼下載路徑，排除資料夾及 gitkeep',
 });
 it('格式錯誤、限流與空目錄可辨認並重新整理恢復', async () => {
   const fetcher = vi.fn().mockResolvedValueOnce(response({ wrong: true }))
-    .mockResolvedValueOnce(response({}, 403, { 'x-ratelimit-remaining': '0' }))
-    .mockResolvedValueOnce(response({}, 404));
+    .mockResolvedValueOnce(response({}, 429))
+    .mockResolvedValueOnce(response([]));
   vi.stubGlobal('fetch', fetcher);
   render(<Downloads />);
   expect(await screen.findByRole('alert')).toHaveProperty('textContent', '素材清單格式有誤，請稍後再試。');
@@ -87,7 +87,7 @@ it('上傳尚未完成就卸載，中止請求且不繼續處理下一個檔案'
   expect(request?.[1]?.signal?.aborted).toBe(true);
   expect(fetcher.mock.calls.filter(([, options]) => options?.method === 'POST')).toHaveLength(1);
 });
-it('取消刪除不寫入，確認刪除後使用原 SHA 並重新整理', async () => {
+it('取消刪除不寫入，確認刪除後使用原版本 並重新整理', async () => {
   const fetcher = vi.fn(async (_url: string, options?: RequestInit) => response(options?.method === 'DELETE' ? {} : [file]));
   vi.stubGlobal('fetch', fetcher);
   const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
@@ -98,7 +98,7 @@ it('取消刪除不寫入，確認刪除後使用原 SHA 並重新整理', async
   fireEvent.click(screen.getByRole('button', { name: `刪除 ${file.name}` }));
   expect(await screen.findByText(`已刪除「${file.name}」。`)).toBeTruthy();
   const operation = fetcher.mock.calls.find(([, options]) => options?.method === 'DELETE')!;
-  expect(JSON.parse(operation[1]!.body as string)).toEqual({ sha: file.sha, name: file.name });
+  expect(JSON.parse(operation[1]!.body as string)).toEqual({ version: file.version, name: file.name });
 });
 it('清單內容型別不合法時顯示格式錯誤', async () => {
   vi.stubGlobal('fetch', vi.fn().mockResolvedValue(response([{ type: 'file', name: 123 }])));

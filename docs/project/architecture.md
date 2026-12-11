@@ -6,7 +6,7 @@ React、Vite 與 TypeScript 多頁網站。[Vite](../../vite.config.ts) 收集�
 | --- | --- |
 | 公會首頁 | `src/app/App.tsx` 呈現地圖、告示與版號，依選擇載入選單。版本取自 [config.json](../../config.json)。 |
 | 活動與教材 | `src/content` 維護入口資料，`src/app/Activities.tsx` 提供搜尋與分類，`src/lessons` 各自提供滿版互動簡報。 |
-| 老師工具與素材 | `src/features/materials` 讀取公開 GitHub 素材。老師 API 在 Google 登入後驗證身分，每次寫入檢查管理員權限，限定在 `main` 的 `assets/uploads`。更新及刪除使用 SHA。[設定方式](../../README.md#老師工具的-google-登入) |
+| 老師工具與素材 | `src/features/materials` 透過公開唯讀 API 下載私有 Cloudflare R2 桶中的教材。老師 API 在每次寫入前驗證 Google 管理員，並使用 R2 目錄版本防止並行修改互相覆蓋。[設定方式](../../README.md#老師工具的-google-登入) |
 | 魔法工坊 | `src/games/magic-workshop` 包含量取規則、抽題與 Pixi 場景。 |
 | 魔法禁書庫 | `src/games/side-scroller` 包含平台碰撞、切色、鏡頭、手冊與輸入。 |
 | 偵探遊戲 | `src/features/detective` 載入案件後啟動 `assets/js/detective`，進度存在瀏覽器。[案件與存檔規格](../games/detective/authoring.md) |

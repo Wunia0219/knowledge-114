@@ -20,7 +20,7 @@
 | `docs/project/` | 網站整體設計、架構、待辦與必要的技術驗收證據 |
 | `assets/images/` | 實際載入的圖片，按用途／遊戲分類；網站共用圖在 `site/`，工坊執行圖在 `magic-workshop/display/` |
 | `src/`、`assets/js/` | 現役程式；規則、數值與完整台詞以程式為準，不複製到多份文件 |
-| `assets/uploads/` | 教學檔案，不當作角色母圖庫 |
+| `assets/uploads/` | 遷移前的三份教材原檔；正式教材由老師工具寫入 Cloudflare R2 |
 | `assets/vendor/`、`node_modules/` | 本地引擎／安裝依賴，不歸入世界觀 |
 | `dist/` | 可重建發布產物，不編輯、不當作原稿 |
 | `.art-output/`、`tmp/` | 本機中間產物／試驗；正式參考先移入對應資料夾並建立來源索引 |

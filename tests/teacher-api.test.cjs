@@ -12,12 +12,11 @@ const names = {
   TEACHER_FIREBASE_API_KEY: 'test-browser-api-key',
   TEACHER_FIREBASE_APP_ID: 'test-web-app-id',
   TEACHER_ADMIN_EMAILS: `${admin},${second}`,
-  TEACHER_GITHUB_TOKEN: 'test-github-credential',
 };
 const get = name => names[name];
 const future = import('../netlify/functions/teacher.mjs');
 const target = action => `${origin}/api/teacher/${action}`;
-const upstreamNever = () => assert.fail('The request must not reach GitHub');
+const upstreamNever = () => assert.fail('The request must not reach upstream services');
 const cookieValue = (response, key) => response.headers.getSetCookie().find(cookie => cookie.startsWith(`${key}=`))?.split(';')[0];
 const jwtFixture = import('jose').then(async jose => {
   const { privateKey, publicKey } = await jose.generateKeyPair('RS256', { extractable: true });
@@ -107,28 +106,41 @@ test('公開登入設定不含密鑰，未登入、偽造 Cookie 與跨來源寫
   assert.match((await handleTeacher(logout, get, upstreamNever)).headers.getSetCookie()[0], /teacher_firebase_session=;.*Max-Age=0/);
 });
 
-test('上傳只寫固定素材目錄，更新與刪除保留 SHA 檢查', async () => {
+test('R2 教材可公開下載，管理操作核對版本並條件更新目錄', async () => {
   const { handleTeacher } = await future;
   const { session } = await login(admin, true);
-  const headers = { Origin: origin, Cookie: session, 'Content-Type': 'application/json' };
-  const fileName = '素材 #1.sb3';
-  const sha = 'a'.repeat(40);
-  const write = (method, body) => new Request(target('materials'), { method, headers, body: JSON.stringify(body) });
-  for (const name of ['../index.html', '.gitkeep']) {
-    assert.equal((await handleTeacher(write('POST', { name, content: 'YQ==' }), get, upstreamNever)).status, 400);
-  }
-  const calls = [];
-  const fetcher = async (url, options) => {
-    assert.equal(options.headers.Authorization, 'Bearer test-github-credential');
-    assert.match(url, /\/assets\/uploads\//);
-    assert.ok(url.includes(encodeURIComponent(fileName)));
-    calls.push(options.method || 'GET');
-    if (!options.method) return Response.json({ type: 'file', sha });
-    assert.equal(JSON.parse(options.body).sha, sha);
-    assert.equal(JSON.parse(options.body).branch, 'main');
-    return Response.json({});
-  };
-  assert.deepEqual(await (await handleTeacher(write('POST', { name: fileName, content: 'YQ==' }), get, fetcher)).json(), { message: '已更新' });
-  assert.equal((await handleTeacher(write('DELETE', { name: fileName, sha }), get, fetcher)).status, 200);
-  assert.deepEqual(calls, ['GET', 'PUT', 'DELETE']);
+  const objects = new Map();
+  let rev = 0;
+  const store = { bucket: 'test', async send(command) {
+    const { Key, Body, IfMatch, IfNoneMatch } = command.input;
+    const old = objects.get(Key);
+    switch (command.constructor.name) {
+      case 'GetObjectCommand':
+        if (!old) throw Object.assign(new Error(), { name: 'NoSuchKey' });
+        return { ETag: old.tag, Body: { transformToString: () => old.body.toString(), transformToWebStream: () => new Response(old.body).body } };
+      case 'PutObjectCommand':
+        if (IfMatch && IfMatch !== old?.tag || IfNoneMatch && old) throw Object.assign(new Error(), { $metadata: { httpStatusCode: 412 } });
+        objects.set(Key, { body: Body, tag: String(++rev) });
+        return {};
+      case 'DeleteObjectCommand': objects.delete(Key); return {};
+      default: assert.fail('unknown command');
+    }
+  }};
+  const call = (action, options) => handleTeacher(new Request(target(action), options), get, upstreamNever, undefined, () => store);
+  const write = (method, body) => call('materials', { method, headers: { Origin: origin, Cookie: session, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  const name = '教材 #1.sb3';
+  assert.deepEqual(await (await call('library')).json(), []);
+  assert.equal((await write('POST', { name: '../index.html', content: 'YQ==' })).status, 400);
+  assert.equal((await write('POST', { name, content: 'AP8=' })).status, 200);
+  const [first] = await (await call('library')).json();
+  const download = () => call('library?name=' + encodeURIComponent(name));
+  const result = await download();
+  assert.deepEqual([...new Uint8Array(await result.arrayBuffer())], [0,255]);
+  assert.match(result.headers.get('Content-Disposition'), /attachment/);
+  assert.equal((await write('POST', { name, content: 'YQ==' })).status, 200);
+  assert.equal((await write('DELETE', first)).status, 409);
+  const [current] = await (await call('library')).json();
+  assert.equal((await write('DELETE', current)).status, 200);
+  assert.equal((await download()).status, 404);
+  assert.deepEqual([...objects.keys()], ['catalog.json']);
 });

@@ -37,7 +37,7 @@ async function forward(req: IncomingMessage, res: ServerResponse, get: (name: st
   for (const [name, value] of response.headers) if (name !== 'set-cookie') res.setHeader(name, value);
   const cookies = response.headers.getSetCookie();
   if (cookies.length) res.setHeader('Set-Cookie', cookies);
-  res.end(await response.text());
+  res.end(Buffer.from(await response.arrayBuffer()));
 }
 
 export function teacherDev(env: Record<string, string>): Plugin {

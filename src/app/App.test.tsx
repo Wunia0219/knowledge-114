@@ -222,7 +222,7 @@ it('版本只顯示版號，首頁不再發送版本或清單請求', () => {
 });
 
 it('素材懸賞翻開後才載入檔案清單，卡片直接下載並保持在布告欄', async () => {
-  const file = { type: 'file', name: '課堂素材 #1.pdf', size: 2048, sha: 'fixture' };
+  const file = { type: 'file', name: '課堂素材 #1.pdf', size: 2048, version: 'fixture' };
   const blob = new Blob(['example']);
   const fetcher = vi.fn().mockResolvedValueOnce(Response.json([file])).mockResolvedValueOnce(new Response(blob));
   vi.stubGlobal('fetch', fetcher);

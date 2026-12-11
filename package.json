@@ -16,6 +16,7 @@
     "preview": "vite preview --host 127.0.0.1"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "^3.1188.0",
     "jose": "6.2.19",
     "react": "^19.3.0",
     "react-dom": "^19.3.0"
