@@ -1,4 +1,4 @@
-export const materialRepo = 'yangerplato3465/knowledge-114';
+export const materialRepo = 'Wunia0219/knowledge-114';
 export const materialBranch = 'main';
 export const materialDirectory = 'assets/uploads';
 export const materialContents = `https://api.github.com/repos/${materialRepo}/contents/${materialDirectory}`;
