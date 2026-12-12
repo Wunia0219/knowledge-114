@@ -1,0 +1,164 @@
+{
+  "tool": "Codex 內建 ImageGen",
+  "assets": [
+    {
+      "id": "gallery-entrance",
+      "source": "art/gallery-entrance-v1.png",
+      "size": [
+        1536,
+        1024
+      ],
+      "runtime": "../../../assets/images/spot-the-difference/gallery-entrance-v1.webp",
+      "runtimeSize": [
+        1536,
+        1024
+      ],
+      "anchor": "約 54% / 60%，置中構圖裁切",
+      "prompt": "Produce one production-ready 3:2 landscape game landing scene, approximately 1536×1024, entirely filled with an interior illustration. Cohesive children's museum after-hours visual direction. Hand-painted gouache and pastel on lightly textured paper, with subtle dry brushwork, elegant shapes with rounded corners, blue-slate trim #375a71, deep indigo #172a43, pale powder sky blue #a7c6d8, buttery ivory #fff2d6, touches of muted champagne brass. Warm lamps carved out against cool twilight; quiet, playful and welcoming, editorial quality. No text, no logo, no illegible lettering or symbols, no watermarks. This is original environment art for an independent spot-the-difference game using painterly portrait puzzles. Show the foyer of a small nighttime art museum from eye level: a generous round arch at center-right opening onto a bright backlit hall with a single unobtrusive gilded picture frame and a warm lamp; blue-gray architecture, one curved arch of tall windows on the right showing evening sky, quiet terracotta planter with broad leaves to the left, curved architectural moldings, ivory terrazzo. In the foreground toward the lower left, an original blue visitor guide lies on a low cream display plinth alongside a simple brass magnifying glass, an object that invites careful observation. Strong near/middle/far layering, thoughtful composition, a little charm, sophisticated children's book art, no human figures, no mascot. Art purpose: interactive game home art beside live typeset title and button. Visitor's eye should go to the round arch and the warm light. Keep the important doorway, glow, magnifying glass and plinth inside a 7% safe margin on every side, no important detail touching edges. Composition still reads at a centered 4:3 crop; extra room on left and right. Do not create UI controls, text, snowy stars indoors, or mock device borders. Museum at evening, enough brightness to see the pencil and gouache brushwork. One cohesive picture, no collage.",
+      "status": "前版首頁美術；已結束使用"
+    },
+    {
+      "id": "exhibition-wall",
+      "source": "art/exhibition-wall-v1.png",
+      "size": [
+        1536,
+        1024
+      ],
+      "runtime": "../../../assets/images/spot-the-difference/exhibition-wall-v1.webp",
+      "runtimeSize": [
+        1536,
+        1024
+      ],
+      "anchor": "50% / 50%，裝飾可裁",
+      "prompt": "Produce one stand-alone 3:2 landscape environment plate, about 1536×1024, to go BEHIND a two-panel spot-the-difference picture puzzle. Cohesive children's museum after-hours visual direction. Hand-painted gouache and pastel on lightly textured paper, with subtle dry brushwork, elegant shapes with rounded corners, blue-slate trim #375a71, deep indigo #172a43, pale powder sky blue #a7c6d8, buttery ivory #fff2d6, touches of muted champagne brass. Warm lamps carved out against cool twilight; quiet, playful and welcoming, editorial quality. No text, no logo, no illegible lettering or symbols, no watermarks. This is original environment art for an independent spot-the-difference game using painterly portrait puzzles. Vast frontal museum exhibition wall, viewed perfectly level, no perspective vanishing point within the wall. The central 78% width and upper-middle 75% height is vacant continuous dusty blue, understated dark cyan stone and plaster with fine, even paper texture and a very gentle large ambient gradient. Very soft broad museum lighting, restrained, extremely low contrast in center, since two external game paintings will occupy the center nearly full height. Architectural details confined to outer 10% width: slim pale blue pilasters and one quiet small brass wall light near each edge, neatly inside a 5% outer safe margin. At the bottom 15% a continuous desaturated navy wainscot and a little soft ivory baseboard, floor detail extremely sparse. No pictures, no portraits, no glass cases, no picture outlines, no labels or interface, no title, no game pieces, no figures. Flush opaque edges for responsive center cropping. Brighter than black, blue is visible, matte and calm. Off-center small design cues are optional in the far outer edges only.",
+      "status": "展間框架備用"
+    },
+    {
+      "id": "observatory-magnifier",
+      "source": "art/observatory-magnifier-v1.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "runtime": "../../../assets/images/spot-the-difference/observatory-magnifier-v1.webp",
+      "runtimeSize": [
+        256,
+        256
+      ],
+      "anchor": "128 / 128，四邊至少 24 px 透明",
+      "prompt": "Produce a single 1024×1024 square transparent-background game art cutout. Cohesive children's museum after-hours visual direction. Hand-painted gouache and pastel on lightly textured paper, with subtle dry brushwork, elegant shapes with rounded corners, blue-slate trim #375a71, deep indigo #172a43, pale powder sky blue #a7c6d8, buttery ivory #fff2d6, touches of muted champagne brass. Warm lamps carved out against cool twilight; quiet, playful and welcoming, editorial quality. No text, no logo, no illegible lettering or symbols, no watermarks. This is original environment art for an independent spot-the-difference game using painterly portrait puzzles. One complete top-down museum visitor magnifying glass, diagonal with circular lens at the upper left and stubby dusty-blue enamel handle down toward lower right, antique champagne brass rim with soft glints. Slight blue tint to the lens with a simple painted reflection. Soft elegant gouache illustration, clean silhouette, no hard outside drop shadow, no background, preserve genuine alpha, centered overall object with at least 20% transparent padding on ALL sides; full rim and handle visible. No hands, no letters, no stars or particles floating outside the silhouette. This is a decorative tool illustration that can appear near the exhibition guide and the help panel.",
+      "status": "前版說明插畫；已結束使用"
+    },
+    {
+      "id": "screen-concepts",
+      "source": "art/screen-concepts-v1.png",
+      "size": [
+        1536,
+        1024
+      ],
+      "usage": "選關與過關構圖參考，保持完整呈現",
+      "prompt": "Create a refined 3:2 landscape ART DIRECTION PRESENTATION for two screens of an original cozy nighttime fine art gallery game. 1536x1024, one complete concept illustration on a pale ivory paper layout, with two large parallel screen mockups side by side, generous equal margins (5%) and neat breathing room between screens. Treat this as a composition reference, no text at all, no gibberish, no invented writing. Colors deep ink blue #172a43, powder blue #a7c6d8, warm ivory #fff2d6, tiny champagne brass details. Hand-painted gouache on paper; use the same tasteful editorial look as an evening museum with low-contrast blue-gray architecture, gilded picture frames and shaded museum lighting. LEFT screen: museum exhibition album open to a spread of five spacious portrait exhibition tickets (three small above and two below), varied completely original miniature gouache landscapes as thumbnails, optional small simple dots to suggest progress, brass bookmark and clean negative space reserved at the top for a title. RIGHT screen: gallery puzzle completion scene, cream exhibit plaque set on a quiet dark navy wall, five understated gold diamonds arranged in one horizontal line near the center, painted magnifying glass emblem above the plaque and two wide blank call-to-action plaques below, fine but simple borders, a pair of distant art frames softly lit behind. Both screens calm, purposeful and accessible, no people, no mascot, no downloadable asset sheet, no clipping of any showpiece or panels. Visually inviting without dense decoration. Use graphic composition and polished tactile illustration, avoid web dashboard and oversized text.",
+      "status": "前版構圖參考"
+    },
+    {
+      "id": "playful-gallery-v3",
+      "source": "art/playful-gallery-v3.png",
+      "size": [
+        1536,
+        1024
+      ],
+      "runtime": "../../../assets/images/spot-the-difference/playful-gallery-v3.webp",
+      "runtimeSize": [
+        1536,
+        1024
+      ],
+      "anchor": "置中裁切；保留展牆中央和模式按鈕區",
+      "status": "現役首頁",
+      "prompt": "A tasteful, playful contemporary art-exhibition lobby illustration for all ages, in a clean modern editorial book-jacket style. Playfulness comes from geometry, a quietly striped dome pendant, one irregular round cut-out and subtle rhythm, suitable for older children, teens and families. Do not make toddler/preschool imagery, candy/plastic toy visuals, exaggerated cartoon bulbheads, rainbow decor, bubble shapes, or candy colors. Executed as flat clean shapes with very subtle matte paper grain, minimal depth with soft shadows. Muted airy mist blue #d7e9ef, deep slate blue #214260 and just a trace of apricot #e7a47c and cream #fff3df. Modern museum space, view straight on, neat wide streamlined portal with narrow trim, linen-colored low podiums, two slim EMPTY frames fashioned as decorative wall moldings with just blank solid wall inside, and small amounts of diagonally tiled ivory flooring at the bottom. One small abstract folded paper sculpture like an angular pinwheel near a far side pedestal to imply creativity; it is decorative and not a portrait or picture. No faces, no human figures, no characters, no animals, no paintings, no drawings hanging anywhere, no signage, no lettering, no controls or UI. Keep 60% of the area as beautiful calm empty blue wall for an added title and two buttons: visually continuous quiet middle, no abrupt division in the middle. The space must feel cheerful and freshly designed without ornate wood, classical museum gilding, realistic oil textures, or luxury drama. Layout: 1536×1024 landscape with a broad gently curved museum arch framing the quiet middle, details mainly left and right 16% of canvas. Center 2:1 crop should retain the arch opening and the core composition, allow floor to crop a little. Decor on both sides lives inside margins of 7%. Single full opaque background."
+    },
+    {
+      "id": "playful-gallery-portrait-v2",
+      "source": "art/playful-gallery-portrait-v2.png",
+      "size": [
+        1024,
+        1536
+      ],
+      "runtime": "../../../assets/images/spot-the-difference/playful-gallery-portrait-v2.webp",
+      "runtimeSize": [
+        1024,
+        1536
+      ],
+      "anchor": "置中裁切；保留展牆中央和模式按鈕區",
+      "status": "現役首頁",
+      "prompt": "A tasteful, playful contemporary art-exhibition lobby illustration for all ages, in a clean modern editorial book-jacket style. Playfulness comes from geometry, a quietly striped dome pendant, one irregular round cut-out and subtle rhythm, suitable for older children, teens and families. Do not make toddler/preschool imagery, candy/plastic toy visuals, exaggerated cartoon bulbheads, rainbow decor, bubble shapes, or candy colors. Executed as flat clean shapes with very subtle matte paper grain, minimal depth with soft shadows. Muted airy mist blue #d7e9ef, deep slate blue #214260 and just a trace of apricot #e7a47c and cream #fff3df. Modern museum space, view straight on, neat wide streamlined portal with narrow trim, linen-colored low podiums, two slim EMPTY frames fashioned as decorative wall moldings with just blank solid wall inside, and small amounts of diagonally tiled ivory flooring at the bottom. One small abstract folded paper sculpture like an angular pinwheel near a far side pedestal to imply creativity; it is decorative and not a portrait or picture. No faces, no human figures, no characters, no animals, no paintings, no drawings hanging anywhere, no signage, no lettering, no controls or UI. Keep 60% of the area as beautiful calm empty blue wall for an added title and two buttons: visually continuous quiet middle, no abrupt division in the middle. The space must feel cheerful and freshly designed without ornate wood, classical museum gilding, realistic oil textures, or luxury drama. Layout: 1024×1536 portrait vertical. Tall broad single arch has top at about 17% height, quiet middle, and visible floor from 83%. The columns are slender and near the sides, a low podium and modern cream/apricot empty frame sit safely inside the outer 10% margins; maintain a tall clean blue wall in the central 72% width and y=30%–72%. Be safe on narrow mobile centered crop. Single full opaque background."
+    },
+    {
+      "id": "game-title-v2",
+      "source": "art/game-title-v2.png",
+      "size": [
+        2172,
+        724
+      ],
+      "runtime": "../../../assets/images/spot-the-difference/game-title-v2.webp",
+      "runtimeSize": [
+        1360,
+        288
+      ],
+      "anchor": "中心 (680, 144)，保留四邊各至少 24 px 透明；依 alpha 邊界裁切多餘空白後等比縮放",
+      "status": "前版首頁六字標題；已結束使用",
+      "prompt": "One isolated display wordmark, the exact Traditional Chinese game title \"大耳狗來找碴\" in ONE line, no other writing. Verify EACH glyph: 大 耳 狗 來 找 碴. 碴 must be exactly 石 on the left and 查 on the right (木 above 日 above 一), 來 is traditional. The style is refined playful display lettering for a contemporary family art exhibition: hand-drawn round-corner letterforms with confident broad strokes and open counters, slightly lively but baseline held, subtle brush texture. NOT childish, no extraordinary chunky bubbles, no candy colors, no stars, no kawaii/toddler style, no mascots or icons. Main letter fill is one calm saturated ink blue (#214f78) with small apricot fill accent on final character if desired. Warm ivory thin exterior keyline to separate from light blue background; elegant design, avoid large or thick white outline, avoid 3D effects and gradients. Preserve highly legible Chinese glyph construction at phone size. Very wide art around centered position spanning 80% of a single 1536×1024 landscape transparent PNG, ample actual transparent alpha margins on all edges. Give each glyph a little breathing room. No cast shadows outside the graphic."
+    },
+    {
+      "id": "cinnamoroll-title-mascot-v1",
+      "source": "art/cinnamoroll-title-mascot-v1.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "runtime": "../../../assets/images/spot-the-difference/cinnamoroll-title-mascot-v1.webp",
+      "runtimeSize": [
+        824,
+        520
+      ],
+      "anchor": "中心 (412, 260)，依 alpha 邊界裁去外圍空白後等比縮放，四邊至少 24 px 透明留白",
+      "status": "前版首頁角色圖；已結束使用",
+      "prompt": "Create one NEW original isolated mascot illustration of Cinnamoroll (大耳狗) for a family spot-the-difference game's title composition. Portrait of the entire seated white puppy, small compact body with the large distinct head and very long floppy ears extending sideward, the far tips curve down naturally, soft deep-baby-blue oval eyes and tiny blue curved mouth, faint warm rose cheeks, two tiny front paws together, characteristic curled tail visible on the left side if it naturally reads. Front or subtly turned toward its right (viewer right) so it will look toward the adjacent title. No costume, no tools or objects, no caption or words, absolutely no text, no outer circle, frame or badge. Use cream-white main fill and ink-slate #214563 fine rounded contours. Picture-book gouache with gentle matte paper texture and very subtle blue-gray shadows, restrained polished editorial illustration that feels playful and calm for all ages, not babyish, not a shiny toy or kawaii sparkle pile. Artistically simple and striking legibility at small size. Transparent background with real alpha, square about 1024x1024. The full silhouette including ears, paws and tail fits inside the central 78% of the frame; leave an unmistakable transparent buffer of at least 10% along all four edges. No clipping or stray marks. One image only."
+    },
+    {
+      "id": "find-differences-lettering-v1",
+      "source": "art/find-differences-lettering-v1.png",
+      "size": [
+        1774,
+        887
+      ],
+      "runtime": "../../../assets/images/spot-the-difference/find-differences-lettering-v1.webp",
+      "runtimeSize": [
+        984,
+        370
+      ],
+      "anchor": "中心 (492, 185)，依 alpha 邊界裁去外圍空白後等比縮放，四邊至少 24 px 透明留白",
+      "status": "現役首頁",
+      "prompt": "One original independent game-title wordmark graphic. Display EXACTLY THREE Traditional Chinese glyphs in a single horizontal line with clear spacing, \"來找碴\" (by glyph 來 找 碴). All three characters are large, easy to read, coherent hand-drawn strokes with rounded terminals, refined/playful modern exhibition graphics. 來 is Traditional with the correct internal strokes, 找 is 扌+戈, and 碴 is unmistakably 石 + 查 (木 over 日 over 一), not another character. Make the first two glyphs quiet deep museum blue #214563 and the final glyph accent muted burnt apricot #89502f or #a95934 with a subtle thin cream stroke for visual clarity. One SMALL tilted magnifying glass above or beside the last glyph in slate blue and cream, fully outside the glyph strokes, to echo a long-eared white mascot displayed alongside this graphic in the separate interface. Maximum accessory size 16% of a glyph height. No animal, no hearts, no sparkles, no extra logos, no extra text. Elegant, lightly textured gouache-like flat ink. No chunky sticker effect, no strong outline or three-dimensional extrusion. Completely transparent actual alpha background. Landscape canvas around 1536x768. Center the line as a whole, with at least 10% true transparent padding on ALL four sides, alpha background all the way to the canvas edges. One single standalone line of lettering."
+    },
+    {
+      "id": "cinnamoroll-title-mascot-v2",
+      "source": "art/cinnamoroll-title-mascot-v2.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "references": [
+        "art/cinnamoroll-title-mascot-v1.png",
+        "art/playful-gallery-v3.png"
+      ],
+      "runtime": "../../../assets/images/spot-the-difference/cinnamoroll-title-mascot-v2.webp",
+      "runtimeSize": [
+        1200,
+        746
+      ],
+      "anchor": "中心 (600, 373)，依 alpha 邊界裁去外圍空白後等比縮放，四邊至少 24 px 透明留白，WebP 保留 alpha",
+      "status": "現役首頁",
+      "prompt": "Edit the FIRST image (the existing transparent isolated Cinnamoroll mascot) in material and lighting ONLY. SECOND image is ART-DIRECTION REFERENCE ONLY for the material and low-relief geometry of the paper gallery's folded pinwheel sculpture at lower right, its ambient lighting, and its matte cream and pale blue palette. Do not reproduce any gallery, pinwheel, background, room, panel, sign, or text in your output. Make the exact same seated Cinnamoroll dog from input 1 look like a finely hand-crafted, subtly dimensional cut-and-layered cardstock sculpture: ivory matte card, discernible thin cut paper edges on overlaps, subtle folded planes on both long ears, a quiet planar bevel under the chin, a few layered shapes for the paws and curled tail, light fiber grain and delicate contact shadows between layered pieces. Soft diffuse cool daylight upper-left and soft lower-right shadows. Think low relief paper craft, not flat outline, not glossy vinyl or clay, not furry and not heavily faceted. Quietly playful, contemporary museum display style. Preserve the input 1 design subject: same wide head and iconic drooping silhouettes, both fully visible long ears, blue oval eyes, tiny mouth, soft warm cheek accents, little seated body and curled tail fully visible, same slight right-facing pose and compact silhouette, no clothing or accessories. Face marks look like restrained inlaid or printed paper. Replace the heavy ink outline with an elegant mix of edge shading and naturally visible thin paper edges. Keep the transparent background true alpha, no floor or backdrop, no cast shadow beyond the silhouette (internal contact shadows only). Single square frame ideally 1254 by 1254; center silhouette with no cropping and at least 8% visibly empty space from every edge, full ears, all paws, tail, and edges. No other subject or text."
+    }
+  ]
+}
