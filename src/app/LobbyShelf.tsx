@@ -1,4 +1,5 @@
 import { lazy, useEffect, useRef, useState, type CSSProperties, type MouseEvent, type PointerEvent } from 'react';
+import { pageHref } from '../page-routes';
 import { gameEntrances } from '../content/gameEntrances';
 import { scienceEntrances } from '../content/scienceEntrances';
 import { downloadMaterial, downloadURL, fileFormat, formatSize, type Material } from '../features/materials/api';
@@ -167,7 +168,7 @@ function CardShelfContent({ category }: { category: CardShelf }) {
       onDragStart={event => event.preventDefault()}
       onClickCapture={event => { if (skipClick.current && event.detail !== 0) event.preventDefault(); }}>
       {showingDownloads ? materials.files.map(file => <DownloadCard key={file.name} file={file} />) : shelf.entries.map(({ title, path, lobbyPreview }) => <li key={path}>
-        <a className="lobby-game-card" href={base + 'pages/' + path + '.html'}
+        <a className="lobby-game-card" href={pageHref(path)}
           style={{ '--game-paper': `url("${art}${path}-paper-v1.webp")` } as CSSProperties}>
           <img src={art + lobbyPreview} alt="" width="432" height="270" decoding="async" draggable={false} />
           <strong>{title}</strong>

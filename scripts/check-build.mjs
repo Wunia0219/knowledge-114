@@ -1,5 +1,6 @@
 import { readdir, readFile, access } from 'node:fs/promises';
 import assert from 'node:assert/strict';
+import { pageRoutes } from '../src/page-routes.ts';
 const root = new URL('../', import.meta.url);
 const base = process.env.VITE_BASE_PATH || '/';
 const entries = ['index.html', ...(await readdir(new URL('pages/', root))).filter(p => p.endsWith('.html')).map(p => 'pages/' + p)];
@@ -12,6 +13,9 @@ for (const entry of entries) {
     assert.ok(url.startsWith(base), '錯誤的 base: ' + url);
     await access(new URL('dist/' + url.slice(base.length), root));
   }
+}
+for (const [id, route] of Object.entries(pageRoutes)) {
+  assert.deepEqual(await readFile(new URL('dist/' + route + 'index.html', root)), await readFile(new URL('dist/pages/' + id + '.html', root)), route);
 }
 for (const path of [
   'next', 'pages/turbo-museum.html', 'pages/word-sort.html', 'pages/quick-quiz.html', 'assets/js/theme.js',

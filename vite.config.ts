@@ -1,6 +1,7 @@
 import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
 import { readdirSync } from 'node:fs';
+import { pageRoutes } from './src/page-routes.ts';
 import { teacherDev } from './scripts/teacher-dev.ts';
 
 const pages = readdirSync(new URL('./pages/', import.meta.url)).filter(file => file.endsWith('.html')).sort();
@@ -14,6 +15,26 @@ export default defineConfig(({ command, mode }) => ({
     fs: { deny: ['.env', '.env.*', '*.{crt,pem}', '**/.git/**', '**/.netlify/**', '**/netlify/**', '**/scripts/teacher-dev.ts'] },
   },
   plugins: [react(), ...(command === 'serve' ? [teacherDev(loadEnv(mode, process.cwd(), 'TEACHER_'))] : []), {
+    name: 'public-page-urls',
+    configureServer(server) {
+      const base = server.config.base;
+      server.middlewares.use((req, res, next) => {
+        if (!req.url || !['GET', 'HEAD'].includes(req.method || '')) return next();
+        const url = new URL(req.url, 'http://localhost');
+        for (const [id, route] of Object.entries(pageRoutes)) {
+          if (url.pathname === base + route.slice(0, -1)) {
+            res.writeHead(308, { Location: base + route + url.search });
+            return res.end();
+          }
+          if ([base + route, base + route + 'index.html', base + 'pages/' + id + '/'].includes(url.pathname)) {
+            req.url = base + 'pages/' + id + '.html' + url.search;
+            break;
+          }
+        }
+        next();
+      });
+    },
+  }, {
     name: 'homepage-module-boundary',
     generateBundle(_options, bundle) {
       const visited = new Set<string>();

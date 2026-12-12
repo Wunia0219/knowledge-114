@@ -1,6 +1,8 @@
-import { cp } from 'node:fs/promises';
+import { cp, mkdir, copyFile } from 'node:fs/promises';
 import { relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+
+import { pageRoutes } from '../src/page-routes.ts';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 function publish(source) {
@@ -16,4 +18,11 @@ function publish(source) {
 // HTML is produced exclusively by Vite; only runtime/media and config are copied.
 for (const path of ['config.json', 'assets']) {
   await cp(new URL(`../${path}`, import.meta.url), new URL(`../dist/${path}`, import.meta.url), { recursive: true, filter: publish });
+}
+
+// Directory indexes also support direct links on GitHub Pages.
+for (const [id, route] of Object.entries(pageRoutes)) {
+  const directory = new URL('../dist/' + route, import.meta.url);
+  await mkdir(directory, { recursive: true });
+  await copyFile(new URL('../dist/pages/' + id + '.html', import.meta.url), new URL('index.html', directory));
 }

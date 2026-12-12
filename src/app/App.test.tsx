@@ -4,6 +4,7 @@ import { act, cleanup, fireEvent, render, screen, within } from '@testing-librar
 import { afterEach, expect, it, vi } from 'vitest';
 import { App } from './App';
 import { Activities } from './Activities';
+import { pageHref } from '../page-routes';
 import { categories } from '../content/navigation';
 import { version } from '../../config.json';
 
@@ -86,7 +87,7 @@ it.each([
   expect(shelf.closest('.lobby-board')?.getAttribute('data-shelf')).toBe(category);
   expect(window.location.hash).toBe(`#${category}`);
   expect(within(shelf).getAllByRole('link').map(link => link.getAttribute('href'))).toEqual([
-    '#main', ...cards.map(([, path]) => `/pages/${path}.html`),
+    '/', ...cards.map(([, path]) => pageHref(path)),
   ]);
   expect(Array.from(shelf.querySelectorAll('.lobby-game-card'), card => [
     card.textContent, card.querySelector('img')?.getAttribute('src'),
@@ -274,7 +275,7 @@ it('活動目錄預設列出全部五個活動，可由名稱直接進入', () =
     expect(within(group).getByText(category.starName)).toBeTruthy();
     for (const item of category.items) {
       const link = within(group).getByRole('link', { name: item.title });
-      expect(link.getAttribute('href')).toBe('/pages/' + item.path + '.html');
+      expect(link.getAttribute('href')).toBe(pageHref(item.path));
       expect(within(group).getByText(item.description).id).toBe(link.getAttribute('aria-describedby'));
       expect(readFileSync('pages/' + item.path + '.html', 'utf8')).toContain('id="root"');
     }
@@ -341,7 +342,7 @@ it('大型目錄限制每一組的預覽，搜尋涵蓋尚未顯示的名稱與�
   render(<Activities catalog={largeCatalog}/>);
   const group = screen.getByRole('region', { name: '科學小實驗' });
   expect(within(group).getAllByRole('link')).toHaveLength(4);
-  expect(within(group).getByRole('link', { name: '查看科學小實驗全部 28 個活動' }).getAttribute('href')).toBe('/pages/activities.html?category=science');
+  expect(within(group).getByRole('link', { name: '查看科學小實驗全部 28 個活動' }).getAttribute('href')).toBe('/activities/?category=science');
   expect(screen.getByRole('combobox', { name: '選擇活動分類' })).toBeTruthy();
   const input = screen.getByRole('searchbox');
   fireEvent.change(input, {target: {value: '觀察座 足跡'}});
@@ -360,7 +361,7 @@ it('開啟分享的分類分頁能接續閱讀；搜尋或清除時回到第一�
   expect(within(main).getByRole('heading', {level: 1, name: '科學小實驗'})).toBeTruthy();
   expect(within(main).getByRole('link', { name: '觀察練習 13' })).toBeTruthy();
   expect(within(main).queryByRole('link', { name: '觀察練習 25' })).toBeNull();
-  expect(within(main).getByRole('link', { name: '回活動目錄' }).getAttribute('href')).toBe('/pages/activities.html#science');
+  expect(within(main).getByRole('link', { name: '回活動目錄' }).getAttribute('href')).toBe('/activities/#science');
   expect(new URL(within(main).getByRole('link', { name: '下一頁' }).getAttribute('href')!, location.href).searchParams.get('page')).toBe('3');
   fireEvent.change(screen.getByRole('searchbox'), {target:{value:'足跡'}});
   expect(within(main).getByRole('link', {name:'觀察練習 28'})).toBeTruthy();

@@ -11,6 +11,8 @@
 - 檢查：`pnpm check`、`pnpm test`、`pnpm build`
 - 建置預覽：`pnpm preview` → http://127.0.0.1:4173/
 
+首頁與布告欄可用 `/`、`/#games`、`/#science`、`/#downloads`、`/#teacher-tools` 分享。遊戲與實驗的[短網址對照](src/page-routes.ts)也支援直接開啟、重新整理及舊版書籤。
+
 ## 部署
 
 只發布建置後的 `dist`；直接發布原始 HTML／TSX 會造成空白頁。

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ForestArt, type ForestObject } from '../components/ForestArt';
 import { Icon } from '../components/Icon';
 import { VersionLabel } from '../components/VersionLabel';
+import { pageHref } from '../page-routes';
 import { categories, type Activity, type ActivityCategory } from '../content/navigation';
 
 const art: Record<string, ForestObject> = { science: 'science', games: 'adventure' };
@@ -9,7 +10,7 @@ const previewSize = 3;
 const pageSize = 12;
 const scrollTolerance = 2;
 const normalize = (text: string) => text.normalize('NFKC').toLocaleLowerCase().trim();
-const activityHref = (item: Activity) => import.meta.env.BASE_URL + 'pages/' + item.path + '.html';
+const activityHref = (item: Activity) => pageHref(item.path);
 const currentCategory = (id: string | null) => id === 'detective' ? 'games' : id;
 
 function Entry({ item }: { item: Activity }) {
@@ -84,7 +85,7 @@ function ActivityShelf({ category, moreHref }: { category: ActivityCategory; mor
 
 export function Activities({ catalog = categories }: { catalog?: ActivityCategory[] }) {
   const base = import.meta.env.BASE_URL;
-  const directory = base + 'pages/activities.html';
+  const directory = pageHref('activities');
   const params = new URLSearchParams(window.location.search);
   const group = catalog.find(category => category.id === currentCategory(params.get('category')));
   const [query, setQuery] = useState(() => params.get('q') ?? '');
@@ -123,7 +124,7 @@ export function Activities({ catalog = categories }: { catalog?: ActivityCategor
   return <div className="station-page catalog-page">
     <a className="skip-link" href="#main">跳至主要內容</a>
     <header className="index-head">
-      <a className="catalog-brand" href={base + 'index.html'} aria-label="暮光森林學習驛站首頁">暮光森林 <small>學習驛站</small></a>
+      <a className="catalog-brand" href={base} aria-label="暮光森林學習驛站首頁">暮光森林 <small>學習驛站</small></a>
     </header>
     <main id="main" tabIndex={-1} className="catalog-main">
       <header className="catalog-intro">
@@ -156,7 +157,7 @@ export function Activities({ catalog = categories }: { catalog?: ActivityCategor
         {words.length > 0 && <button type="button" className="catalog-more station-action" onClick={() => { changeQuery(''); input.current?.focus(); }}>清除搜尋</button>}</div>}
     </main>
     <footer className="index-foot"><nav aria-label="其他入口">
-      <a href={base + 'index.html'}>回首頁</a><a href={base + 'pages/downloads.html'}>素材下載</a><a href={base + '#teacher-tools'}>老師工具</a>
+      <a href={base}>回首頁</a><a href={base + '#downloads'}>素材下載</a><a href={base + '#teacher-tools'}>老師工具</a>
     </nav><VersionLabel /></footer>
   </div>;
 }

@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useRef, useSyncExternalStore, type CSSProperties, type PointerEvent } from 'react';
+import { tidyAddressBar } from '../page-routes';
 import { VersionLabel } from '../components/VersionLabel';
 import { NoticeInk } from './NoticeInk';
 import type { ShelfCategory } from './LobbyShelf';
@@ -26,8 +27,9 @@ const isLandscapeLayout = () => window.matchMedia?.(landscapeLayout).matches ?? 
 const LobbyShelf = lazy(() => import('./LobbyShelf'));
 
 function subscribeToShelf(notify: () => void) {
-  window.addEventListener('hashchange', notify);
-  return () => window.removeEventListener('hashchange', notify);
+  const update = () => { tidyAddressBar(); notify(); };
+  window.addEventListener('hashchange', update);
+  return () => window.removeEventListener('hashchange', update);
 }
 
 function activeShelf(): ShelfCategory | undefined {
@@ -82,7 +84,7 @@ export function App() {
   });
 
   return <div className="home-page">
-    <a className="skip-link" href="#main">跳至主要內容</a>
+    <a className="skip-link" href="#main" onClick={event => { event.preventDefault(); document.getElementById('main')?.focus(); }}>跳至主要內容</a>
     <main id="main" tabIndex={-1} className="learning-home">
       <picture className="lobby-map">
         <source media="(max-aspect-ratio: 3/4)" srcSet={art + 'site/rpg-island-lobby-portrait.webp'} width="710" height="1235" />
