@@ -65,6 +65,7 @@ it('寬版交換入口位置時，導覽順序跟著畫面調整', () => {
 });
 it.each([
   { category: 'games', title: '學習小遊戲', cards: [
+    ['大耳狗來找碴', 'spot-the-difference', ''],
     ['魔法工坊', 'magic-workshop', 'magic-workshop-preview-v5.webp'],
     ['魔法禁書庫', 'side-scroller', 'side-scroller-preview-v1.webp'],
     ['黃金貓頭鷹雕像失竊事件', 'detective-golden-owl', 'detective-golden-owl-preview-v4.webp'],
@@ -91,7 +92,7 @@ it.each([
   ]);
   expect(Array.from(shelf.querySelectorAll('.lobby-game-card'), card => [
     card.textContent, card.querySelector('img')?.getAttribute('src'),
-  ])).toEqual(cards.map(([name, , preview]) => [name, `/assets/images/site/lobby-${preview}`]));
+  ])).toEqual(cards.map(([name, , preview]) => [name, preview ? `/assets/images/site/lobby-${preview}` : undefined]));
   expect(document.activeElement).toBe(within(shelf).getByRole('heading'));
   expect(screen.queryByRole('navigation', { name: '網站入口' })).toBeNull();
 
@@ -262,13 +263,14 @@ it('素材懸賞翻開後才載入檔案清單，卡片直接下載並保持在�
     vi.restoreAllMocks();
   }
 });
-it('活動目錄預設列出全部五個活動，可由名稱直接進入', () => {
+it('活動目錄預設列出全部六個活動，可由名稱直接進入', () => {
   render(<Activities />);
   const main = screen.getByRole('main');
   expect(within(main).getByRole('heading', { level: 1, name: '學習活動' })).toBeTruthy();
-  expect(within(main).getAllByRole('link')).toHaveLength(5);
+  expect(within(main).getAllByRole('link')).toHaveLength(6);
   expect(within(main).getAllByRole('region')).toHaveLength(2);
   const games = within(main).getByRole('region', { name: '互動學習' });
+  expect(within(games).getAllByRole('link')[0].getAttribute('href')).toBe(pageHref('spot-the-difference'));
   expect(within(games).getByRole('link', { name: '黃金貓頭鷹雕像失竊事件' })).toBeTruthy();
   for (const category of categories) {
     const group = within(main).getByRole('region', { name: category.title });
@@ -285,7 +287,7 @@ it.each(categories)('從既有 #$id 網址返回時定位分類，仍可看到�
   window.history.replaceState(null, '', '/pages/activities.html#' + category.id);
   render(<Activities />);
   expect(document.activeElement).toBe(screen.getByRole('heading', { name: category.title }));
-  expect(within(screen.getByRole('main')).getAllByRole('link')).toHaveLength(5);
+  expect(within(screen.getByRole('main')).getAllByRole('link')).toHaveLength(6);
 });
 it('切換到舊版偵探網址片段時定位互動學習', () => {
   render(<Activities />);

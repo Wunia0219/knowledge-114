@@ -3,6 +3,7 @@ export const pageRoutes = {
   downloads: 'materials/',
   'magic-workshop': 'workshop/',
   'side-scroller': 'library/',
+  'spot-the-difference': 'spot-the-difference/',
   'detective-golden-owl': 'owl/',
   'water-acid-base': 'acid-base/',
   'magic-ink': 'ink/',

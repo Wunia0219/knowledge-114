@@ -6,6 +6,7 @@ export interface Activity {
   title: string;
   description: string;
   cover?: { path: string; layout?: 'full-bleed' | 'corner' };
+  textOnly?: boolean;
   keywords?: string;
 }
 export interface ActivityCategory { id: string; title: string; starName: string; description: string; items: Activity[] }

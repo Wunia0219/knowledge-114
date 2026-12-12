@@ -6,6 +6,7 @@
 | --- | --- | --- |
 | 魔法工坊 | 暮光森林；量取魔力液與居民委託 | [玩法](magic-workshop/design.md) · [場景美術](magic-workshop/art.md) |
 | 魔法禁書庫 | 暮光森林；米洛固定前進、一段跳與紅藍混色，找出傳送出口 | [遊戲設計](side-scroller/design.md) |
+| 大耳狗來找碴 | 獨立名畫主題；全視窗 UI 與畫作展示框架 | [遊戲設計與美術](spot-the-difference/design.md) |
 | 偵探：黃金貓頭鷹 | 獨立校園案件；沒有定案為暮光森林 | [案件製作](detective/authoring.md) · [案件程式](../../assets/js/detective/cases/) |
 | 水與酸鹼、墨水科學 | 科學教材與互動；非暮光森林故事 | [教材程式](../../src/lessons/) |
 

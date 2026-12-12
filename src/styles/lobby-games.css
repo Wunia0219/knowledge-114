@@ -157,6 +157,8 @@
   text-wrap: balance;
 }
 
+.lobby-game-card-text { grid-template-rows: 1fr; }
+
 .lobby-material-card {
   grid-template-rows: minmax(0, calc(var(--paper-content-height) * .43)) auto;
   align-content: start;

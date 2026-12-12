@@ -168,9 +168,9 @@ function CardShelfContent({ category }: { category: CardShelf }) {
       onDragStart={event => event.preventDefault()}
       onClickCapture={event => { if (skipClick.current && event.detail !== 0) event.preventDefault(); }}>
       {showingDownloads ? materials.files.map(file => <DownloadCard key={file.name} file={file} />) : shelf.entries.map(({ title, path, lobbyPreview }) => <li key={path}>
-        <a className="lobby-game-card" href={pageHref(path)}
-          style={{ '--game-paper': `url("${art}${path}-paper-v1.webp")` } as CSSProperties}>
-          <img src={art + lobbyPreview} alt="" width="432" height="270" decoding="async" draggable={false} />
+        <a className={lobbyPreview ? 'lobby-game-card' : 'lobby-game-card lobby-game-card-text'} href={pageHref(path)}
+          style={{ '--game-paper': `url("${art}${lobbyPreview ? path : 'magic-workshop'}-paper-v1.webp")` } as CSSProperties}>
+          {lobbyPreview && <img src={art + lobbyPreview} alt="" width="432" height="270" decoding="async" draggable={false} />}
           <strong>{title}</strong>
         </a>
       </li>)}

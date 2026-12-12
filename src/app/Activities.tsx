@@ -6,7 +6,6 @@ import { pageHref } from '../page-routes';
 import { categories, type Activity, type ActivityCategory } from '../content/navigation';
 
 const art: Record<string, ForestObject> = { science: 'science', games: 'adventure' };
-const previewSize = 3;
 const pageSize = 12;
 const scrollTolerance = 2;
 const normalize = (text: string) => text.normalize('NFKC').toLocaleLowerCase().trim();
@@ -19,6 +18,7 @@ function Entry({ item }: { item: Activity }) {
 }
 
 function ActivityShelf({ category, moreHref }: { category: ActivityCategory; moreHref: string }) {
+  const previewSize = category.id === 'games' ? 4 : 3;
   const track = useRef<HTMLUListElement>(null);
   const [position, setPosition] = useState({ canGoLeft: false, canGoRight: false });
   const trackId = category.id + '-activities';
@@ -63,7 +63,7 @@ function ActivityShelf({ category, moreHref }: { category: ActivityCategory; mor
         <a className={'catalog-card' + (item.cover?.layout === 'corner' ? ' catalog-card-corner' : '')} href={activityHref(item)} aria-labelledby={'title-' + item.path} aria-describedby={'about-' + item.path}>
           <span className={'catalog-card-art' + (item.cover?.layout === 'full-bleed' ? ' catalog-card-art-bleed' : '')}>
             {item.cover ? <img src={import.meta.env.BASE_URL + 'assets/images/' + item.cover.path} alt="" loading="lazy" decoding="async" /> :
-              <ForestArt name={art[category.id] ?? 'library'} />}
+              !item.textOnly && <ForestArt name={art[category.id] ?? 'library'} />}
           </span>
           <div className="catalog-card-body">
             <h3 id={'title-' + item.path}>{item.title}</h3>
