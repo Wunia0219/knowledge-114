@@ -1,0 +1,222 @@
+[
+  {
+    "id": "01-mona-lisa",
+    "title": "蒙娜麗莎",
+    "width": 632,
+    "height": 853,
+    "panels": [
+      "mona-lisa-left-v1.webp",
+      "mona-lisa-right-v1.webp"
+    ],
+    "mask": "levels/01-mona-lisa-mask.png"
+  },
+  {
+    "id": "02-napoleon",
+    "title": "拿破崙翻越阿爾卑斯山",
+    "width": 632,
+    "height": 853,
+    "panels": [
+      "levels/02-napoleon-left.webp",
+      "levels/02-napoleon-right.webp"
+    ],
+    "mask": "levels/02-napoleon-mask.png"
+  },
+  {
+    "id": "03-the-scream",
+    "title": "吶喊",
+    "width": 632,
+    "height": 853,
+    "panels": [
+      "levels/03-the-scream-left.webp",
+      "levels/03-the-scream-right.webp"
+    ],
+    "mask": "levels/03-the-scream-mask.png"
+  },
+  {
+    "id": "04-girl-with-a-pearl-earring",
+    "title": "戴珍珠耳環的少女",
+    "width": 632,
+    "height": 853,
+    "panels": [
+      "levels/04-girl-with-a-pearl-earring-left.webp",
+      "levels/04-girl-with-a-pearl-earring-right.webp"
+    ],
+    "mask": "levels/04-girl-with-a-pearl-earring-mask.png"
+  },
+  {
+    "id": "05-starry-night",
+    "title": "星夜",
+    "width": 758,
+    "height": 1024,
+    "panels": [
+      "levels/05-starry-night-left.webp",
+      "levels/05-starry-night-right.webp"
+    ],
+    "mask": "levels/05-starry-night-mask.png"
+  },
+  {
+    "id": "06-great-wave",
+    "title": "神奈川沖浪裏",
+    "width": 758,
+    "height": 1024,
+    "panels": [
+      "levels/06-great-wave-left.webp",
+      "levels/06-great-wave-right.webp"
+    ],
+    "mask": "levels/06-great-wave-mask.png"
+  },
+  {
+    "id": "07-water-lily-pond",
+    "title": "睡蓮池",
+    "width": 758,
+    "height": 1024,
+    "panels": [
+      "levels/07-water-lily-pond-left.webp",
+      "levels/07-water-lily-pond-right.webp"
+    ],
+    "mask": "levels/07-water-lily-pond-mask.png"
+  },
+  {
+    "id": "08-american-gothic",
+    "title": "美國哥德式",
+    "width": 758,
+    "height": 1024,
+    "panels": [
+      "levels/08-american-gothic-left.webp",
+      "levels/08-american-gothic-right.webp"
+    ],
+    "mask": "levels/08-american-gothic-mask.png"
+  },
+  {
+    "id": "09-birth-of-venus",
+    "title": "維納斯的誕生",
+    "width": 758,
+    "height": 1024,
+    "panels": [
+      "levels/09-birth-of-venus-left.webp",
+      "levels/09-birth-of-venus-right.webp"
+    ],
+    "mask": "levels/09-birth-of-venus-mask.png"
+  },
+  {
+    "id": "10-sunflowers",
+    "title": "向日葵",
+    "width": 758,
+    "height": 1024,
+    "panels": [
+      "levels/10-sunflowers-left.webp",
+      "levels/10-sunflowers-right.webp"
+    ],
+    "mask": "levels/10-sunflowers-mask.png"
+  },
+  {
+    "id": "11-grande-jatte",
+    "title": "大碗島的星期日下午",
+    "width": 758,
+    "height": 1024,
+    "panels": [
+      "levels/11-grande-jatte-left.webp",
+      "levels/11-grande-jatte-right.webp"
+    ],
+    "mask": "levels/11-grande-jatte-mask.png"
+  },
+  {
+    "id": "12-the-dream",
+    "title": "夢",
+    "width": 758,
+    "height": 1024,
+    "panels": [
+      "levels/12-the-dream-left.webp",
+      "levels/12-the-dream-right.webp"
+    ],
+    "mask": "levels/12-the-dream-mask.png"
+  },
+  {
+    "id": "13-the-kiss",
+    "title": "吻",
+    "width": 758,
+    "height": 1024,
+    "panels": [
+      "levels/13-the-kiss-left.webp",
+      "levels/13-the-kiss-right.webp"
+    ],
+    "mask": "levels/13-the-kiss-mask.png"
+  },
+  {
+    "id": "14-the-milkmaid",
+    "title": "倒牛奶的女僕",
+    "width": 758,
+    "height": 1024,
+    "panels": [
+      "levels/14-the-milkmaid-left.webp",
+      "levels/14-the-milkmaid-right.webp"
+    ],
+    "mask": "levels/14-the-milkmaid-mask.png"
+  },
+  {
+    "id": "15-the-swing",
+    "title": "鞦韆",
+    "width": 758,
+    "height": 1024,
+    "panels": [
+      "levels/15-the-swing-left.webp",
+      "levels/15-the-swing-right.webp"
+    ],
+    "mask": "levels/15-the-swing-mask.png"
+  },
+  {
+    "id": "16-whistlers-mother",
+    "title": "惠斯勒的母親",
+    "width": 758,
+    "height": 1024,
+    "panels": [
+      "levels/16-whistlers-mother-left.webp",
+      "levels/16-whistlers-mother-right.webp"
+    ],
+    "mask": "levels/16-whistlers-mother-mask.png"
+  },
+  {
+    "id": "17-the-card-players",
+    "title": "玩紙牌的人",
+    "width": 758,
+    "height": 1024,
+    "panels": [
+      "levels/17-the-card-players-left.webp",
+      "levels/17-the-card-players-right.webp"
+    ],
+    "mask": "levels/17-the-card-players-mask.png"
+  },
+  {
+    "id": "18-wanderer-above-sea-of-fog",
+    "title": "霧海上的旅人",
+    "width": 758,
+    "height": 1024,
+    "panels": [
+      "levels/18-wanderer-above-sea-of-fog-left.webp",
+      "levels/18-wanderer-above-sea-of-fog-right.webp"
+    ],
+    "mask": "levels/18-wanderer-above-sea-of-fog-mask.png"
+  },
+  {
+    "id": "19-the-persistence-of-memory",
+    "title": "記憶的堅持",
+    "width": 758,
+    "height": 1024,
+    "panels": [
+      "levels/19-the-persistence-of-memory-left.webp",
+      "levels/19-the-persistence-of-memory-right.webp"
+    ],
+    "mask": "levels/19-the-persistence-of-memory-mask.png"
+  },
+  {
+    "id": "20-arnolfini-portrait",
+    "title": "阿諾菲尼夫婦像",
+    "width": 758,
+    "height": 1024,
+    "panels": [
+      "levels/20-arnolfini-portrait-left.webp",
+      "levels/20-arnolfini-portrait-right.webp"
+    ],
+    "mask": "levels/20-arnolfini-portrait-mask.png"
+  }
+]

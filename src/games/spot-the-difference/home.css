@@ -110,14 +110,6 @@
   box-shadow: 0 clamp(4px, .42cqw, 9px) 0 #927053;
 }
 
-.spot-mode[aria-disabled="true"] {
-  cursor: default;
-}
-
-.spot-mode[aria-disabled="true"]:active {
-  filter: none;
-}
-
 @media (orientation: portrait) {
   .spot-home {
     --spot-home-background: var(--spot-home-portrait);

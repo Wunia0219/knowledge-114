@@ -29,9 +29,11 @@ for (const path of [
 }
 const workshop = 'assets/images/magic-workshop/';
 const siteDir = 'assets/images/site/';
+const spotDir = 'assets/images/spot-the-difference/';
 const readManifest = async path => JSON.parse(await readFile(new URL(path, root), 'utf8'));
 const siteArt = await readManifest('docs/world/art/site/display-manifest.json');
 const workshopArt = await readManifest('docs/world/art/manifests/display-manifest.json');
+const spotLevels = await readManifest(spotDir + 'levels/index.json');
 assert.deepEqual((await readdir(new URL('dist/' + siteDir, root))).sort(), siteArt.map(({ file }) => file).sort(),
   '網站發布圖片必須與現役美術清單一致');
 for (const path of [
@@ -39,6 +41,7 @@ for (const path of [
   'assets/vendor/pixi.esm.min.js', 'assets/audio/magic-workshop/bgm.mp3',
   ...siteArt.map(({ file }) => siteDir + file),
   ...workshopArt.assets.map(({ file }) => workshop + 'display/' + file),
+  ...spotLevels.flatMap(({ panels, mask }) => [...panels, mask].map(path => spotDir + path)),
 ]) {
   assert.deepEqual(await readFile(new URL(path, root)), await readFile(new URL('dist/' + path, root)), path);
 }
