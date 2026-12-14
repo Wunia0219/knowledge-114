@@ -81,12 +81,13 @@
 .spot-paper-forward { padding-inline: 15px calc(8px + var(--sign-point)); }
 .spot-paper-forward::before { transform: scaleX(-1); }
 
-.spot-home-back {
+.spot-home-back, .spot-home-fullscreen {
   position: absolute;
   top: max(12px, env(safe-area-inset-top));
-  left: max(14px, env(safe-area-inset-left));
   z-index: 1;
 }
+.spot-home-back { left: max(14px, env(safe-area-inset-left)); }
+.spot-home-fullscreen { right: max(14px, env(safe-area-inset-right)); }
 
 .spot-home-menu {
   container-type: inline-size;

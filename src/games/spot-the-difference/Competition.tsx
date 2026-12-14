@@ -1,109 +1,223 @@
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { Icon } from '../../components/Icon';
-import { ExhibitBoard, type ExhibitFullscreen } from './ExhibitBoard';
+import { ExhibitBoard } from './ExhibitBoard';
 import { levels } from './levels';
-import { COMPETITION_ROUND_MS, shuffleDeck, validCount } from './rules';
+import { COMPETITION_ROUND_MS, HIT_POINTS, MISS_SECONDS, shuffleDeck, standings, teamResult, validCount,
+  type Score, type TeamResult } from './rules';
 
 const DEFAULT_PEOPLE = 4;
+const GROUPS_PER_PAGE = 8;
+const GROUP_NAME_LIMIT = 5;
 const roundMinutes = COMPETITION_ROUND_MS / 60_000;
+const nameSegmenter = typeof Intl.Segmenter === 'function' ? new Intl.Segmenter('zh-Hant') : undefined;
+
+function nameTooLong(value: string) {
+  const name = value.trim();
+  const characters = nameSegmenter ? [...nameSegmenter.segment(name)] : [...name];
+  return characters.length > GROUP_NAME_LIMIT;
+}
 
 export interface CompetitionPlan {
   groups: number;
   people: Record<number, number>;
+  names: Record<number, string>;
 }
 
-function CompetitionScreen({ title, musicControl, onReturn, children }: {
-  title: string; musicControl: ReactNode; onReturn(): void; children: ReactNode;
+interface CompetitionControls {
+  fullscreenControl: ReactNode;
+  musicControl: ReactNode;
+  onReturn(): void;
+}
+
+function CompetitionScreen({ title, variant, fullscreenControl, musicControl, onReturn, children }: CompetitionControls & {
+  title: string; variant: 'setup' | 'handoff' | 'results'; children: ReactNode;
 }) {
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => { heading.current?.focus({ preventScroll: true }); }, [title]);
   return <main className="spot-gallery spot-session-screen" aria-labelledby="spot-session-title">
     <header className="spot-toolbar">
-      <button className="spot-paper-button" type="button" onClick={onReturn}><Icon name="back" />遊戲首頁</button>
-      {musicControl}
+      <button className="spot-paper-button" type="button" aria-label="遊戲首頁" onClick={onReturn}>
+        <Icon name="back" /><span className="spot-toolbar-label">遊戲首頁</span>
+      </button>
+      <div className="spot-toolbar-actions">{musicControl}{fullscreenControl}</div>
     </header>
-    <section className="spot-session-card">
+    <section className="spot-session-card" data-session={variant}>
       <h1 id="spot-session-title" tabIndex={-1} ref={heading}>{title}</h1>
       {children}
     </section>
   </main>;
 }
 
-export function CompetitionSetup({ musicControl, onReturn, onStart }: {
-  musicControl: ReactNode; onReturn(): void; onStart(plan: CompetitionPlan): void;
+function CountField({ label, name = label, value, onChange }: {
+  label: string; name?: string; value: string; onChange(value: string): void;
+}) {
+  const id = useId();
+  const valid = validCount(value);
+  const count = valid ? Number(value) : 0;
+  return <div className="spot-count-field">
+    <label htmlFor={id}>{label}</label>
+    <div className="spot-count-controls">
+      <button type="button" className="spot-paper-button" aria-label={`減少${name}`}
+        disabled={count <= 1} onClick={() => onChange(String(count - 1))}>−</button>
+      <input id={id} type="number" min="1" step="1" inputMode="numeric" value={value} aria-label={name}
+        aria-invalid={!valid || undefined} onChange={event => onChange(event.target.value)} />
+      <button type="button" className="spot-paper-button spot-paper-forward" aria-label={`增加${name}`}
+        disabled={count >= Number.MAX_SAFE_INTEGER} onClick={() => onChange(String(count + 1))}>+</button>
+    </div>
+  </div>;
+}
+
+export function CompetitionSetup({ onStart, ...controls }: CompetitionControls & {
+  onStart(plan: CompetitionPlan): void;
 }) {
   const [groups, setGroups] = useState('2');
-  const [selected, setSelected] = useState(1);
+  const [page, setPage] = useState(0);
   const [people, setPeople] = useState<Record<number, string>>({});
+  const [names, setNames] = useState<Record<number, string>>({});
   const total = validCount(groups) ? Number(groups) : 0;
-  const group = Math.min(selected, total || 1);
+  const pageCount = Math.ceil(total / GROUPS_PER_PAGE);
+  const first = page * GROUPS_PER_PAGE + 1;
+  const last = Math.min(total, first + GROUPS_PER_PAGE - 1);
   const groupSizes = Object.entries(people).filter(([key]) => Number(key) <= total);
+  const groupNames = Object.entries(names).filter(([key, value]) => Number(key) <= total && value.trim());
   const invalidGroup = groupSizes.find(([, value]) => !validCount(value));
-  const count = people[group] ?? String(DEFAULT_PEOPLE);
+  const invalidName = groupNames.find(([, value]) => nameTooLong(value));
 
-  return <CompetitionScreen title="競賽設定" musicControl={musicControl} onReturn={onReturn}>
-    <form className="spot-setup" onSubmit={event => {
+  function updateGroups(value: string) {
+    setGroups(value);
+    const pages = validCount(value) ? Math.ceil(Number(value) / GROUPS_PER_PAGE) : 0;
+    setPage(current => Math.min(current, Math.max(0, pages - 1)));
+  }
+
+  return <CompetitionScreen title="競賽設定" variant="setup" {...controls}>
+    <p className="spot-session-note">共用一台裝置，每人玩一關，每關 {roundMinutes} 分鐘。</p>
+    <form className="spot-setup" noValidate onSubmit={event => {
       event.preventDefault();
-      if (!total || invalidGroup) return;
-      onStart({ groups: total, people: Object.fromEntries(groupSizes.map(([key, value]) => [key, Number(value)])) });
+      if (!total || invalidGroup || invalidName) return;
+      onStart({
+        groups: total,
+        people: Object.fromEntries(groupSizes.map(([key, value]) => [key, Number(value)])),
+        names: Object.fromEntries(groupNames.map(([key, value]) => [key, value.trim()])),
+      });
     }}>
-      <p>設定組數與各組人數。同一台裝置輪流玩。</p>
-      <label className="spot-setup-row">組數
-        <input type="number" min="1" step="1" inputMode="numeric" value={groups} onChange={event => {
-          setGroups(event.target.value);
-          setSelected(1);
-        }} />
-      </label>
-      <div className="spot-setup-row">
-        <label htmlFor="spot-group-size">第 {group} 組人數</label>
-        <input id="spot-group-size" type="number" min="1" step="1" inputMode="numeric" value={count}
-          onChange={event => setPeople({ ...people, [group]: event.target.value })} />
+      <div className="spot-setup-columns">
+        <div className="spot-setup-group-count">
+          <CountField label="組數" value={groups} onChange={updateGroups} />
+        </div>
+        <fieldset className="spot-group-fields">
+          <legend>各組資料</legend>
+          <div className="spot-group-scrollbox">
+            <div className="spot-group-grid" key={page}>
+              {Array.from({ length: last - first + 1 }, (_, index) => {
+                const group = first + index;
+                const name = names[group] ?? '';
+                return <div className="spot-group-entry" key={group}>
+                  <CountField label={`第 ${group} 組`} name={`第 ${group} 組人數`}
+                    value={people[group] ?? String(DEFAULT_PEOPLE)}
+                    onChange={value => setPeople(current => ({ ...current, [group]: value }))} />
+                  <input className="spot-group-name" type="text" placeholder="組名（選填）" value={name}
+                    aria-label={`第 ${group} 組組名`} aria-describedby="spot-group-name-guide"
+                    aria-invalid={nameTooLong(name) || undefined}
+                    onChange={event => {
+                      const value = event.target.value;
+                      setNames(current => ({ ...current, [group]: value }));
+                    }} />
+                </div>;
+              })}
+            </div>
+            {pageCount > 1 && <div className="spot-setup-nav">
+              <button type="button" className="spot-paper-button" aria-label="上一頁組別" disabled={page === 0}
+                onClick={() => setPage(page - 1)}><Icon name="chevronLeft" /></button>
+              <span role="status">第 {first}–{last} 組，共 {total} 組</span>
+              <button type="button" className="spot-paper-button spot-paper-forward" aria-label="下一頁組別" disabled={page + 1 >= pageCount}
+                onClick={() => setPage(page + 1)}><Icon name="chevronRight" /></button>
+            </div>}
+          </div>
+        </fieldset>
       </div>
-      <div className="spot-setup-nav">
-        <button type="button" className="spot-paper-button" aria-label="設定上一組" disabled={group <= 1}
-          onClick={() => setSelected(group - 1)}><Icon name="chevronLeft" /></button>
-        <span>第 {group}／{total || '–'} 組</span>
-        <button type="button" className="spot-paper-button spot-paper-forward" aria-label="設定下一組" disabled={group >= total}
-          onClick={() => setSelected(group + 1)}><Icon name="chevronRight" /></button>
+      <div className="spot-setup-footer">
+        <span id="spot-group-name-guide" className="spot-setup-status" role="status">{!total ? '請輸入大於 0 的組數。' : invalidGroup
+          ? `第 ${invalidGroup[0]} 組人數須為正整數。` : invalidName
+            ? `第 ${invalidName[0]} 組的組名最多 ${GROUP_NAME_LIMIT} 個字。`
+            : `組名最多 ${GROUP_NAME_LIMIT} 字・每組預設 ${DEFAULT_PEOPLE} 人`}</span>
+        <button type="submit" className="spot-paper-button spot-paper-forward spot-session-primary"
+          disabled={!total || !!invalidGroup || !!invalidName}>確認設定 <Icon name="arrow" /></button>
       </div>
-      <p role="status">{invalidGroup ? `請填寫第 ${invalidGroup[0]} 組的正整數人數。`
-        : `每組預設 ${DEFAULT_PEOPLE} 人。幾人就玩幾關，每關 ${roundMinutes} 分鐘。`}</p>
-      <button type="submit" className="spot-paper-button spot-paper-accent" disabled={!total || !!invalidGroup}>確認設定</button>
     </form>
   </CompetitionScreen>;
 }
 
-export function Competition({ plan, fullscreen, musicControl, onReturn }: {
-  plan: CompetitionPlan; fullscreen: ExhibitFullscreen; musicControl: ReactNode; onReturn(): void;
-}) {
-  const [deck] = useState(() => shuffleDeck(levels));
-  const [state, setState] = useState({ group: 1, round: 1, phase: 'handoff' as 'handoff' | 'playing' | 'complete' });
-  const rounds = plan.people[state.group] ?? DEFAULT_PEOPLE;
+function TeamScores({ team, name, rank }: { team: TeamResult; name?: string; rank?: number }) {
+  const numberLabel = `第 ${team.group} 組`;
+  return <details className="spot-team-scores">
+    <summary>
+      {rank !== undefined && <span className="spot-rank">第 {rank} 名</span>}
+      <span className="spot-team-label">
+        {name ? <>{name} <small>{numberLabel}</small></> : numberLabel}
+        {rank === undefined && !name && '成績'}
+      </span>
+      <span>平均 <strong>{team.average.toFixed(1)}</strong> 分</span>
+    </summary>
+    <table aria-label={`${name ? `${name}（${numberLabel}）` : numberLabel}個人成績`}>
+      <thead><tr><th>組員</th><th>答對分</th><th>時間獎勵</th><th>總分</th></tr></thead>
+      <tbody>{team.scores.map(({ answers, bonus, total }, i) => <tr key={i}>
+        <th scope="row">第 {i + 1} 位</th><td>{answers}</td><td>+{bonus}</td><td>{total}</td>
+      </tr>)}</tbody>
+    </table>
+  </details>;
+}
 
-  const completeRound = useCallback(() => setState(current => {
+interface Session {
+  phase: 'handoff' | 'playing' | 'complete';
+  scores: Score[];
+  teams: TeamResult[];
+}
+
+export function Competition({ plan, ...controls }: CompetitionControls & { plan: CompetitionPlan }) {
+  const [deck] = useState(() => shuffleDeck(levels));
+  const [state, setState] = useState<Session>({ phase: 'handoff', scores: [], teams: [] });
+  const group = state.teams.length + 1;
+  const name = plan.names[group];
+  const groupLabel = name ?? `第 ${group} 組`;
+  const rounds = plan.people[group] ?? DEFAULT_PEOPLE;
+  const player = state.scores.length + 1;
+
+  const completeRound = useCallback((score: Score) => setState(current => {
     if (current.phase !== 'playing') return current;
-    const total = plan.people[current.group] ?? DEFAULT_PEOPLE;
-    if (current.round < total) return { ...current, round: current.round + 1 };
-    if (current.group < plan.groups) return { group: current.group + 1, round: 1, phase: 'handoff' };
-    return { ...current, phase: 'complete' };
-  }), [plan]);
+    const scores = [...current.scores, score];
+    if (scores.length < rounds) return { ...current, scores };
+    const teams = [...current.teams, teamResult(group, scores)];
+    return { teams, scores: [], phase: group < plan.groups ? 'handoff' : 'complete' };
+  }), [group, rounds, plan.groups]);
 
   if (state.phase === 'complete') {
-    return <CompetitionScreen title="競賽結束" musicControl={musicControl} onReturn={onReturn}>
-      <p>所有組別都完成本次競賽。</p>
-      <button className="spot-paper-button spot-paper-accent" type="button" onClick={onReturn}>回到遊戲首頁</button>
+    return <CompetitionScreen title="競賽結束" variant="results" {...controls}>
+      <p className="spot-session-note">點選組別查看個人成績。</p>
+      <div className="spot-standings">
+        {standings(state.teams).map(team => <TeamScores key={team.group} team={team} name={plan.names[team.group]} rank={team.rank} />)}
+      </div>
+      <button className="spot-paper-button" type="button" onClick={controls.onReturn}>回到遊戲首頁</button>
     </CompetitionScreen>;
   }
   if (state.phase === 'handoff') {
-    return <CompetitionScreen title={`第 ${state.group} 組準備`} musicControl={musicControl} onReturn={onReturn}>
-      {state.group > 1 && <p>第 {state.group - 1} 組已結束，請把裝置交給第 {state.group} 組。</p>}
-      <p>{rounds} 人・{rounds} 關・每關 {roundMinutes} 分鐘</p>
-      <button className="spot-paper-button spot-paper-accent" type="button" onClick={() => setState({ ...state, phase: 'playing' })}>
-        第 {state.group} 組開始
-      </button>
+    const previous = state.teams.at(-1);
+    return <CompetitionScreen title={`${groupLabel}${name ? ' ' : ''}準備`} variant="handoff" {...controls}>
+      <p className="spot-session-note">{previous ? `請把裝置交給${groupLabel}。` : '請讓第 1 位玩家就位。'}</p>
+      <div className="spot-handoff-start">
+        <p>{rounds} 人輪流・每人 {roundMinutes} 分鐘</p>
+        <button className="spot-paper-button spot-paper-forward spot-session-primary" type="button"
+          onClick={() => setState({ ...state, phase: 'playing' })}>
+          {groupLabel}{name ? ' ' : ''}開始 <Icon name="arrow" />
+        </button>
+      </div>
+      {previous && <TeamScores team={previous} name={plan.names[previous.group]} />}
+      <details className="spot-rules" open={!previous}>
+        <summary>計分方式</summary>
+        <p>每找到一處加 {HIT_POINTS} 分，點錯扣 {MISS_SECONDS} 秒。<br />全部找齊，剩下每秒再加 1 分。</p>
+      </details>
     </CompetitionScreen>;
   }
-  return <ExhibitBoard key={`${state.group}-${state.round}`} level={deck[(state.round - 1) % deck.length]}
-    competition={{ group: state.group, player: state.round, players: rounds }}
-    fullscreen={fullscreen} musicControl={musicControl} onReturn={onReturn} onComplete={completeRound} />;
+  return <ExhibitBoard key={`${group}-${player}`} level={deck[(player - 1) % deck.length]}
+    competition={{ group, name, player, players: rounds }}
+    {...controls} onComplete={completeRound} />;
 }
