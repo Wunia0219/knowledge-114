@@ -8,6 +8,7 @@ const paths = {
   arrow: 'M4 12h16m-6-6 6 6-6 6',
   back: 'M20 12H4m6-6-6 6 6 6',
   restart: 'M4 4v6h6M4.4 10a8 8 0 1 1 1.1 7.6',
+  music: 'M9 18V5l11-2v13M9 18c0 1.4-1.3 2.5-3 2.5S3 19.4 3 18s1.3-2.5 3-2.5c1.7 0 3 1.1 3 2.5Zm11-2c0 1.4-1.3 2.5-3 2.5S14 17.4 14 16s1.3-2.5 3-2.5c1.7 0 3 1.1 3 2.5Z',
   fullscreen: 'M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5',
   exitFullscreen: 'M4 9h5V4m6 0v5h5M4 15h5v5m6 0v-5h5',
   chevronLeft: 'm14 6-6 6 6 6',

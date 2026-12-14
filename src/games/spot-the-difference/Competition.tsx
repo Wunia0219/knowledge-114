@@ -1,12 +1,11 @@
-import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Icon } from '../../components/Icon';
-import { ExhibitBoard } from './ExhibitBoard';
-import { art, levels } from './levels';
+import { ExhibitBoard, type ExhibitFullscreen } from './ExhibitBoard';
+import { levels } from './levels';
 import { COMPETITION_ROUND_MS, shuffleDeck, validCount } from './rules';
 
 const DEFAULT_PEOPLE = 4;
 const roundMinutes = COMPETITION_ROUND_MS / 60_000;
-const wall = { '--spot-wall-image': `url("${art}exhibition-wall-v1.webp")` } as CSSProperties;
 
 export interface CompetitionPlan {
   groups: number;
@@ -16,9 +15,9 @@ export interface CompetitionPlan {
 function CompetitionScreen({ title, onReturn, children }: { title: string; onReturn(): void; children: ReactNode }) {
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => { heading.current?.focus({ preventScroll: true }); }, [title]);
-  return <main className="spot-gallery spot-gallery-room spot-session-screen" style={wall} aria-labelledby="spot-session-title">
+  return <main className="spot-gallery spot-session-screen" aria-labelledby="spot-session-title">
     <header className="spot-toolbar">
-      <button className="spot-control" type="button" onClick={onReturn}><Icon name="back" />遊戲首頁</button>
+      <button className="spot-paper-button" type="button" onClick={onReturn}><Icon name="back" />遊戲首頁</button>
     </header>
     <section className="spot-session-card">
       <h1 id="spot-session-title" tabIndex={-1} ref={heading}>{title}</h1>
@@ -56,20 +55,20 @@ export function CompetitionSetup({ onReturn, onStart }: { onReturn(): void; onSt
           onChange={event => setPeople({ ...people, [group]: event.target.value })} />
       </div>
       <div className="spot-setup-nav">
-        <button type="button" className="spot-control" aria-label="設定上一組" disabled={group <= 1}
+        <button type="button" className="spot-paper-button" aria-label="設定上一組" disabled={group <= 1}
           onClick={() => setSelected(group - 1)}><Icon name="chevronLeft" /></button>
         <span>第 {group}／{total || '–'} 組</span>
-        <button type="button" className="spot-control" aria-label="設定下一組" disabled={group >= total}
+        <button type="button" className="spot-paper-button spot-paper-forward" aria-label="設定下一組" disabled={group >= total}
           onClick={() => setSelected(group + 1)}><Icon name="chevronRight" /></button>
       </div>
       <p role="status">{invalidGroup ? `請填寫第 ${invalidGroup[0]} 組的正整數人數。`
         : `每組預設 ${DEFAULT_PEOPLE} 人。幾人就玩幾關，每關 ${roundMinutes} 分鐘。`}</p>
-      <button type="submit" className="spot-control spot-primary" disabled={!total || !!invalidGroup}>確認設定</button>
+      <button type="submit" className="spot-paper-button spot-paper-accent" disabled={!total || !!invalidGroup}>確認設定</button>
     </form>
   </CompetitionScreen>;
 }
 
-export function Competition({ plan, onReturn }: { plan: CompetitionPlan; onReturn(): void }) {
+export function Competition({ plan, fullscreen, onReturn }: { plan: CompetitionPlan; fullscreen: ExhibitFullscreen; onReturn(): void }) {
   const [deck] = useState(() => shuffleDeck(levels));
   const [state, setState] = useState({ group: 1, round: 1, phase: 'handoff' as 'handoff' | 'playing' | 'complete' });
   const rounds = plan.people[state.group] ?? DEFAULT_PEOPLE;
@@ -85,18 +84,18 @@ export function Competition({ plan, onReturn }: { plan: CompetitionPlan; onRetur
   if (state.phase === 'complete') {
     return <CompetitionScreen title="競賽結束" onReturn={onReturn}>
       <p>所有組別都完成本次競賽。</p>
-      <button className="spot-control spot-primary" type="button" onClick={onReturn}>回到遊戲首頁</button>
+      <button className="spot-paper-button spot-paper-accent" type="button" onClick={onReturn}>回到遊戲首頁</button>
     </CompetitionScreen>;
   }
   if (state.phase === 'handoff') {
     return <CompetitionScreen title={`第 ${state.group} 組準備`} onReturn={onReturn}>
       {state.group > 1 && <p>第 {state.group - 1} 組已結束，請把裝置交給第 {state.group} 組。</p>}
       <p>{rounds} 人・{rounds} 關・每關 {roundMinutes} 分鐘</p>
-      <button className="spot-control spot-primary" type="button" onClick={() => setState({ ...state, phase: 'playing' })}>
+      <button className="spot-paper-button spot-paper-accent" type="button" onClick={() => setState({ ...state, phase: 'playing' })}>
         第 {state.group} 組開始
       </button>
     </CompetitionScreen>;
   }
   return <ExhibitBoard key={`${state.group}-${state.round}`} level={deck[(state.round - 1) % deck.length]}
-    competition={{ group: state.group, round: state.round, rounds }} onReturn={onReturn} onComplete={completeRound} />;
+    competition={{ group: state.group, round: state.round, rounds }} fullscreen={fullscreen} onReturn={onReturn} onComplete={completeRound} />;
 }

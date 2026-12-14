@@ -55,7 +55,7 @@ function Painting({ level, side, found, playable, onGuess }: PaintingProps) {
       onKeyDown={move} onClick={guess}>
       <span className="spot-crosshair" style={coordinateStyle(cursor)} aria-hidden="true" />
       {found.map((match, i) =>
-        <span key={match.id} className="spot-match" style={coordinateStyle(match)} aria-hidden="true">{i + 1}</span>)}
+        <span key={match.id} className="spot-match" data-order={i + 1} style={coordinateStyle(match)} aria-hidden="true">{i + 1}</span>)}
     </button>
   </div>;
 }
@@ -68,14 +68,19 @@ type ReadyRound = {
   message: string;
 };
 type Round = { phase: 'loading' | 'error' } | ReadyRound;
+export interface ExhibitFullscreen {
+  active: boolean;
+  toggle(): void;
+}
 interface ExhibitBoardProps {
   level: Level;
   competition?: { group: number; round: number; rounds: number };
+  fullscreen: ExhibitFullscreen;
   onReturn(): void;
   onComplete(): void;
 }
 
-export function ExhibitBoard({ level, competition, onReturn, onComplete }: ExhibitBoardProps) {
+export function ExhibitBoard({ level, competition, fullscreen, onReturn, onComplete }: ExhibitBoardProps) {
   const stage = useRef<HTMLDivElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const detail = useRef<HTMLDialogElement>(null);
@@ -91,6 +96,7 @@ export function ExhibitBoard({ level, competition, onReturn, onComplete }: Exhib
   const clock = 'remaining' in round ? round.remaining : COMPETITION_ROUND_MS / 1000;
   const deadline = playable ? round.deadline : null;
   const timeLabel = `${Math.floor(clock / 60)}:${String(clock % 60).padStart(2, '0')}`;
+  const fullscreenLabel = fullscreen.active ? '退出全螢幕' : '全螢幕';
 
   useEffect(() => { heading.current?.focus({ preventScroll: true }); }, []);
 
@@ -164,16 +170,24 @@ export function ExhibitBoard({ level, competition, onReturn, onComplete }: Exhib
   }
 
   const painting = { level, playable, found, onGuess: guess };
-  return <main className="spot-gallery spot-gallery-room" aria-labelledby="spot-round-title"
-    style={{ '--spot-wall-image': `url("${art}exhibition-wall-v1.webp")`, '--spot-painting-ratio': level.width / level.height } as CSSProperties}>
+  return <main className="spot-gallery spot-gallery-room" data-timed={timed || undefined} aria-labelledby="spot-round-title"
+    style={{ '--spot-painting-ratio': level.width / level.height } as CSSProperties}>
     <header className="spot-toolbar">
-      <button type="button" className="spot-control" onClick={onReturn}><Icon name="back" />遊戲首頁</button>
+      <button type="button" className="spot-paper-button" onClick={onReturn}><Icon name="back" />遊戲首頁</button>
       {timed && <div className="spot-clock" aria-label={playable || resolved ? `剩餘 ${clock} 秒` : '準備計時'}>
         {playable || resolved ? timeLabel : '–:––'}
       </div>}
+      <div className="spot-toolbar-actions">
+        <button type="button" className="spot-paper-button" aria-label="音樂" title="音樂尚未開放" disabled>
+          <Icon name="music" /><span className="spot-toolbar-label">音樂</span>
+        </button>
+        <button type="button" className="spot-paper-button" aria-label={fullscreenLabel} title={fullscreenLabel} onClick={fullscreen.toggle}>
+          <Icon name={fullscreen.active ? 'exitFullscreen' : 'fullscreen'} /><span className="spot-toolbar-label">{fullscreenLabel}</span>
+        </button>
+      </div>
     </header>
     <div className="spot-heading">
-      <div className="spot-heading-line">{competition ? `第 ${competition.group} 組・第 ${competition.round}／${competition.rounds} 關` : '單人模式'}</div>
+      {competition && <div className="spot-heading-line">第 {competition.group} 組・第 {competition.round}／{competition.rounds} 關</div>}
       <h1 ref={heading} tabIndex={-1} id="spot-round-title">{level.title}</h1>
     </div>
     <p id="spot-keyboard" className="spot-visually-hidden">可點選圖上的差異。鍵盤使用方向鍵移動準星，Shift 加方向鍵微調，按 Enter 或空白鍵確認。</p>
@@ -182,47 +196,47 @@ export function ExhibitBoard({ level, competition, onReturn, onComplete }: Exhib
       <div key={attempt} className="spot-pair" role="group" aria-label={`《${level.title}》左右比對`}>
         {sides.map((label, side) => <figure key={label}>
           <div className="spot-frame"><Painting {...painting} side={side} /></div>
-          <figcaption>{label}</figcaption>
+          {timed && <figcaption>{label}</figcaption>}
         </figure>)}
       </div>
       <div className="spot-exhibit-canvas" aria-hidden="true" />
       {round.phase === 'loading' && <div className="spot-art-error" role="status">畫作載入中…</div>}
       {round.phase === 'error' && <div className="spot-art-error">
         <p role="alert">這幅畫暫時無法載入。</p>
-        <button type="button" className="spot-control" onClick={retry}>重新載入</button>
+        <button type="button" className="spot-paper-button" onClick={retry}>重新載入</button>
       </div>}
     </div>
 
     <footer className="spot-footer">
       <div className="spot-plaque">
         <div className="spot-target"><strong>已找 {found.length}／{DIFFERENCES}</strong>
-          <span aria-hidden="true">{Array.from({ length: DIFFERENCES }, (_, i) =>
-            <i key={i} data-found={i < found.length} />)}</span>
+          {timed && <span aria-hidden="true">{Array.from({ length: DIFFERENCES }, (_, i) =>
+            <i key={i} data-found={i < found.length} />)}</span>}
         </div>
-        <div className="spot-round-message" role="status">{'message' in round ? round.message : ''}</div>
+        <div className={timed ? 'spot-round-message' : 'spot-visually-hidden'} role="status">{'message' in round ? round.message : ''}</div>
       </div>
-      <button type="button" className="spot-control spot-zoom" disabled={!playable} onClick={() => {
+      {timed && <button type="button" className="spot-paper-button spot-paper-accent" disabled={!playable} onClick={() => {
         setZoomSide(0);
         detail.current?.showModal();
       }}>
         <Icon name="search" />放大看
-      </button>
+      </button>}
     </footer>
 
-    <dialog ref={detail} className="spot-dialog spot-detail" aria-labelledby="spot-detail-title" onClose={() => setZoomSide(null)}>
+    {timed && <dialog ref={detail} className="spot-dialog spot-detail" aria-labelledby="spot-detail-title" onClose={() => setZoomSide(null)}>
       <header>
         <h2 id="spot-detail-title">{level.title}</h2>
-        <form method="dialog"><button type="submit" className="spot-control">關閉</button></form>
+        <form method="dialog"><button type="submit" className="spot-paper-button">關閉</button></form>
       </header>
       <div className="spot-detail-art">
         {zoomSide !== null && <Painting {...painting} side={zoomSide} />}
       </div>
       <div className="spot-compare" role="group" aria-label="切換畫作">
         {sides.map((label, side) =>
-          <button key={label} type="button" className="spot-control" aria-pressed={zoomSide === side} onClick={() => setZoomSide(side)}>{label}</button>)}
-        {timed && <span className="spot-clock" aria-label={`剩餘 ${clock} 秒`}>{timeLabel}</span>}
+          <button key={label} type="button" className="spot-paper-button" aria-pressed={zoomSide === side} onClick={() => setZoomSide(side)}>{label}</button>)}
+        <span className="spot-clock" aria-label={`剩餘 ${clock} 秒`}>{timeLabel}</span>
         <span className="spot-visually-hidden" role="status">{zoomSide !== null && 'message' in round && round.message}</span>
       </div>
-    </dialog>
+    </dialog>}
   </main>;
 }
