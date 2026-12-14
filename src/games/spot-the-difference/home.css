@@ -29,6 +29,7 @@
   --sign-edge: #ddc299;
   --sign-point: 17px;
   --sign-fold: 5px;
+  --sign-shadow: 0 2px 1px #253b4d42;
   position: relative;
   isolation: isolate;
   display: inline-flex;
@@ -44,6 +45,8 @@
   letter-spacing: .08em;
   text-decoration: none;
   white-space: nowrap;
+  filter: drop-shadow(var(--sign-shadow));
+  transition: translate .16s ease-out, filter .16s ease-out;
 }
 
 .spot-paper-button::before {
@@ -51,14 +54,27 @@
   position: absolute;
   z-index: -1;
   inset: 0;
-  background: linear-gradient(180deg, var(--sign-paper) 0 calc(100% - var(--sign-fold)), var(--sign-edge) 0);
+  background:
+    radial-gradient(ellipse at top left, #9d70494d, transparent 70%) left top / 38% 55% no-repeat,
+    radial-gradient(ellipse at top right, #9d704933, transparent 70%) right top / 32% 52% no-repeat,
+    radial-gradient(ellipse at bottom left, #98623855, transparent 72%) left bottom / 38% 57% no-repeat,
+    radial-gradient(ellipse at bottom right, #98623847, transparent 72%) right bottom / 32% 57% no-repeat,
+    linear-gradient(180deg, #fffdf4, var(--sign-paper) 38%, var(--sign-paper) calc(100% - var(--sign-fold)), var(--sign-edge) 0);
   clip-path: polygon(0 50%, var(--sign-point) 0, 100% 0, 100% 100%, var(--sign-point) 100%);
 }
 
 .spot-paper-accent,
 .spot-paper-button[aria-pressed='true'] { --sign-paper: #ffe9c9; --sign-edge: #d8af7d; }
-.spot-paper-button:hover:not(:disabled) { filter: brightness(1.045); }
-.spot-paper-button:active:not(:disabled) { filter: brightness(.95); }
+
+@media (hover: hover) {
+  .spot-paper-button:hover:not(:disabled) { --sign-shadow: 0 6px 3px #1e354855; translate: 0 -2px; }
+}
+
+.spot-paper-button:active:not(:disabled) {
+  --sign-shadow: 0 1px 1px #253b4d60;
+  translate: 0 1px;
+  filter: drop-shadow(var(--sign-shadow)) brightness(.97);
+}
 .spot-paper-button:focus-visible { outline: 2px solid #fff9ee; outline-offset: 0; box-shadow: 0 0 0 4px #174877; }
 .spot-paper-button:disabled { opacity: .58; }
 .spot-paper-button .ui-icon { width: 1.2em; height: 1.2em; stroke-width: 2; }
@@ -152,8 +168,13 @@
 }
 
 @media (forced-colors: active) {
-  .spot-paper-button { color: ButtonText; background: ButtonFace; border: 1px solid ButtonText; }
+  .spot-paper-button { color: ButtonText; background: ButtonFace; border: 1px solid ButtonText; filter: none; }
   a.spot-paper-button { color: LinkText; }
   .spot-paper-button::before { display: none; }
   .spot-paper-button:focus-visible { outline-color: Highlight; outline-offset: 2px; box-shadow: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spot-paper-button { transition: none; }
+  .spot-paper-button:is(:hover, :active):not(:disabled) { translate: none; }
 }

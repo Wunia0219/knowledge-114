@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties, type MouseEvent, type KeyboardEvent } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type MouseEvent, type KeyboardEvent, type ReactNode } from 'react';
 import { Icon } from '../../components/Icon';
 import { art, loadMask, matchPoint, type DifferenceMask, type Level, type Match, type Point } from './levels';
 import { COMPETITION_ROUND_MS, DIFFERENCES, ROUND_FEEDBACK_MS, secondsLeft } from './rules';
@@ -74,25 +74,25 @@ export interface ExhibitFullscreen {
 }
 interface ExhibitBoardProps {
   level: Level;
-  competition?: { group: number; round: number; rounds: number };
+  competition?: { group: number; player: number; players: number };
   fullscreen: ExhibitFullscreen;
+  musicControl: ReactNode;
   onReturn(): void;
   onComplete(): void;
 }
 
-export function ExhibitBoard({ level, competition, fullscreen, onReturn, onComplete }: ExhibitBoardProps) {
+export function ExhibitBoard({ level, competition, fullscreen, musicControl, onReturn, onComplete }: ExhibitBoardProps) {
   const stage = useRef<HTMLDivElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
-  const detail = useRef<HTMLDialogElement>(null);
   const maskRef = useRef<DifferenceMask | null>(null);
   const [round, setRound] = useState<Round>({ phase: 'loading' });
   const [attempt, setAttempt] = useState(0);
   const [canvasReady, setCanvasReady] = useState(false);
-  const [zoomSide, setZoomSide] = useState<number | null>(null);
   const timed = Boolean(competition);
   const resolved = round.phase === 'cleared' || round.phase === 'timeout';
   const playable = round.phase === 'playing';
   const found = 'found' in round ? round.found : [];
+  const message = 'message' in round ? round.message : '';
   const clock = 'remaining' in round ? round.remaining : COMPETITION_ROUND_MS / 1000;
   const deadline = playable ? round.deadline : null;
   const timeLabel = `${Math.floor(clock / 60)}:${String(clock % 60).padStart(2, '0')}`;
@@ -170,73 +170,52 @@ export function ExhibitBoard({ level, competition, fullscreen, onReturn, onCompl
   }
 
   const painting = { level, playable, found, onGuess: guess };
-  return <main className="spot-gallery spot-gallery-room" data-timed={timed || undefined} aria-labelledby="spot-round-title"
+  return <main className="spot-gallery spot-gallery-room" data-competition={timed || undefined} aria-labelledby="spot-round-title"
     style={{ '--spot-painting-ratio': level.width / level.height } as CSSProperties}>
-    <header className="spot-toolbar">
-      <button type="button" className="spot-paper-button" onClick={onReturn}><Icon name="back" />遊戲首頁</button>
-      {timed && <div className="spot-clock" aria-label={playable || resolved ? `剩餘 ${clock} 秒` : '準備計時'}>
-        {playable || resolved ? timeLabel : '–:––'}
-      </div>}
-      <div className="spot-toolbar-actions">
-        <button type="button" className="spot-paper-button" aria-label="音樂" title="音樂尚未開放" disabled>
-          <Icon name="music" /><span className="spot-toolbar-label">音樂</span>
+    <header className="spot-toolbar spot-play-toolbar">
+      <div className="spot-toolbar-start">
+        <button type="button" className="spot-paper-button spot-toolbar-home" aria-label="遊戲首頁" title="遊戲首頁" onClick={onReturn}>
+          <Icon name="back" /><span className="spot-toolbar-label">遊戲首頁</span>
         </button>
-        <button type="button" className="spot-paper-button" aria-label={fullscreenLabel} title={fullscreenLabel} onClick={fullscreen.toggle}>
-          <Icon name={fullscreen.active ? 'exitFullscreen' : 'fullscreen'} /><span className="spot-toolbar-label">{fullscreenLabel}</span>
-        </button>
+        {timed && <output className="spot-round-score" aria-label="累積分數" title="累積分數">0</output>}
+      </div>
+      <div className="spot-title-row">
+        <h1 ref={heading} tabIndex={-1} id="spot-round-title">{level.title}</h1>
+      </div>
+      <div className="spot-toolbar-end">
+        {timed && <time className="spot-round-timer" dateTime={`PT${clock}S`} title="剩餘時間"
+          aria-label={playable || resolved ? `剩餘 ${clock} 秒` : '準備計時'}>{timeLabel}</time>}
+        <div className="spot-toolbar-actions">
+          {musicControl}
+          <button type="button" className="spot-paper-button" aria-label={fullscreenLabel} title={fullscreenLabel} onClick={fullscreen.toggle}>
+            <Icon name={fullscreen.active ? 'exitFullscreen' : 'fullscreen'} /><span className="spot-toolbar-label">{fullscreenLabel}</span>
+          </button>
+        </div>
       </div>
     </header>
-    <div className="spot-heading">
-      {competition && <div className="spot-heading-line">第 {competition.group} 組・第 {competition.round}／{competition.rounds} 關</div>}
-      <h1 ref={heading} tabIndex={-1} id="spot-round-title">{level.title}</h1>
-    </div>
+    {!timed && <p className="spot-visually-hidden">已找到 {found.length}／{DIFFERENCES} 處差異</p>}
     <p id="spot-keyboard" className="spot-visually-hidden">可點選圖上的差異。鍵盤使用方向鍵移動準星，Shift 加方向鍵微調，按 Enter 或空白鍵確認。</p>
 
     <div className="spot-wall" ref={stage} data-renderer={canvasReady ? 'pixi' : 'image'}>
+      {competition && <div className="spot-round-side spot-round-group" role="group" aria-label={`第 ${competition.group} 組`}>
+        <span aria-hidden="true">第</span><strong aria-hidden="true">{competition.group}</strong><span aria-hidden="true">組</span>
+      </div>}
       <div key={attempt} className="spot-pair" role="group" aria-label={`《${level.title}》左右比對`}>
         {sides.map((label, side) => <figure key={label}>
           <div className="spot-frame"><Painting {...painting} side={side} /></div>
-          {timed && <figcaption>{label}</figcaption>}
         </figure>)}
       </div>
+      {competition && <div className="spot-round-side spot-round-player" role="group"
+        aria-label={`第 ${competition.player} 位，共 ${competition.players} 位`}>
+        <span aria-hidden="true">第</span><strong aria-hidden="true">{competition.player}/{competition.players}</strong><span aria-hidden="true">位</span>
+      </div>}
       <div className="spot-exhibit-canvas" aria-hidden="true" />
       {round.phase === 'loading' && <div className="spot-art-error" role="status">畫作載入中…</div>}
       {round.phase === 'error' && <div className="spot-art-error">
         <p role="alert">這幅畫暫時無法載入。</p>
         <button type="button" className="spot-paper-button" onClick={retry}>重新載入</button>
       </div>}
+      <div className={timed && resolved ? 'spot-round-result' : 'spot-visually-hidden'} role="status">{message}</div>
     </div>
-
-    <footer className="spot-footer">
-      <div className="spot-plaque">
-        <div className="spot-target"><strong>已找 {found.length}／{DIFFERENCES}</strong>
-          {timed && <span aria-hidden="true">{Array.from({ length: DIFFERENCES }, (_, i) =>
-            <i key={i} data-found={i < found.length} />)}</span>}
-        </div>
-        <div className={timed ? 'spot-round-message' : 'spot-visually-hidden'} role="status">{'message' in round ? round.message : ''}</div>
-      </div>
-      {timed && <button type="button" className="spot-paper-button spot-paper-accent" disabled={!playable} onClick={() => {
-        setZoomSide(0);
-        detail.current?.showModal();
-      }}>
-        <Icon name="search" />放大看
-      </button>}
-    </footer>
-
-    {timed && <dialog ref={detail} className="spot-dialog spot-detail" aria-labelledby="spot-detail-title" onClose={() => setZoomSide(null)}>
-      <header>
-        <h2 id="spot-detail-title">{level.title}</h2>
-        <form method="dialog"><button type="submit" className="spot-paper-button">關閉</button></form>
-      </header>
-      <div className="spot-detail-art">
-        {zoomSide !== null && <Painting {...painting} side={zoomSide} />}
-      </div>
-      <div className="spot-compare" role="group" aria-label="切換畫作">
-        {sides.map((label, side) =>
-          <button key={label} type="button" className="spot-paper-button" aria-pressed={zoomSide === side} onClick={() => setZoomSide(side)}>{label}</button>)}
-        <span className="spot-clock" aria-label={`剩餘 ${clock} 秒`}>{timeLabel}</span>
-        <span className="spot-visually-hidden" role="status">{zoomSide !== null && 'message' in round && round.message}</span>
-      </div>
-    </dialog>}
   </main>;
 }

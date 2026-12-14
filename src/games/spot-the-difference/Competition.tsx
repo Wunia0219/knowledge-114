@@ -12,12 +12,15 @@ export interface CompetitionPlan {
   people: Record<number, number>;
 }
 
-function CompetitionScreen({ title, onReturn, children }: { title: string; onReturn(): void; children: ReactNode }) {
+function CompetitionScreen({ title, musicControl, onReturn, children }: {
+  title: string; musicControl: ReactNode; onReturn(): void; children: ReactNode;
+}) {
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => { heading.current?.focus({ preventScroll: true }); }, [title]);
   return <main className="spot-gallery spot-session-screen" aria-labelledby="spot-session-title">
     <header className="spot-toolbar">
       <button className="spot-paper-button" type="button" onClick={onReturn}><Icon name="back" />遊戲首頁</button>
+      {musicControl}
     </header>
     <section className="spot-session-card">
       <h1 id="spot-session-title" tabIndex={-1} ref={heading}>{title}</h1>
@@ -26,7 +29,9 @@ function CompetitionScreen({ title, onReturn, children }: { title: string; onRet
   </main>;
 }
 
-export function CompetitionSetup({ onReturn, onStart }: { onReturn(): void; onStart(plan: CompetitionPlan): void }) {
+export function CompetitionSetup({ musicControl, onReturn, onStart }: {
+  musicControl: ReactNode; onReturn(): void; onStart(plan: CompetitionPlan): void;
+}) {
   const [groups, setGroups] = useState('2');
   const [selected, setSelected] = useState(1);
   const [people, setPeople] = useState<Record<number, string>>({});
@@ -36,7 +41,7 @@ export function CompetitionSetup({ onReturn, onStart }: { onReturn(): void; onSt
   const invalidGroup = groupSizes.find(([, value]) => !validCount(value));
   const count = people[group] ?? String(DEFAULT_PEOPLE);
 
-  return <CompetitionScreen title="競賽設定" onReturn={onReturn}>
+  return <CompetitionScreen title="競賽設定" musicControl={musicControl} onReturn={onReturn}>
     <form className="spot-setup" onSubmit={event => {
       event.preventDefault();
       if (!total || invalidGroup) return;
@@ -68,7 +73,9 @@ export function CompetitionSetup({ onReturn, onStart }: { onReturn(): void; onSt
   </CompetitionScreen>;
 }
 
-export function Competition({ plan, fullscreen, onReturn }: { plan: CompetitionPlan; fullscreen: ExhibitFullscreen; onReturn(): void }) {
+export function Competition({ plan, fullscreen, musicControl, onReturn }: {
+  plan: CompetitionPlan; fullscreen: ExhibitFullscreen; musicControl: ReactNode; onReturn(): void;
+}) {
   const [deck] = useState(() => shuffleDeck(levels));
   const [state, setState] = useState({ group: 1, round: 1, phase: 'handoff' as 'handoff' | 'playing' | 'complete' });
   const rounds = plan.people[state.group] ?? DEFAULT_PEOPLE;
@@ -82,13 +89,13 @@ export function Competition({ plan, fullscreen, onReturn }: { plan: CompetitionP
   }), [plan]);
 
   if (state.phase === 'complete') {
-    return <CompetitionScreen title="競賽結束" onReturn={onReturn}>
+    return <CompetitionScreen title="競賽結束" musicControl={musicControl} onReturn={onReturn}>
       <p>所有組別都完成本次競賽。</p>
       <button className="spot-paper-button spot-paper-accent" type="button" onClick={onReturn}>回到遊戲首頁</button>
     </CompetitionScreen>;
   }
   if (state.phase === 'handoff') {
-    return <CompetitionScreen title={`第 ${state.group} 組準備`} onReturn={onReturn}>
+    return <CompetitionScreen title={`第 ${state.group} 組準備`} musicControl={musicControl} onReturn={onReturn}>
       {state.group > 1 && <p>第 {state.group - 1} 組已結束，請把裝置交給第 {state.group} 組。</p>}
       <p>{rounds} 人・{rounds} 關・每關 {roundMinutes} 分鐘</p>
       <button className="spot-paper-button spot-paper-accent" type="button" onClick={() => setState({ ...state, phase: 'playing' })}>
@@ -97,5 +104,6 @@ export function Competition({ plan, fullscreen, onReturn }: { plan: CompetitionP
     </CompetitionScreen>;
   }
   return <ExhibitBoard key={`${state.group}-${state.round}`} level={deck[(state.round - 1) % deck.length]}
-    competition={{ group: state.group, round: state.round, rounds }} fullscreen={fullscreen} onReturn={onReturn} onComplete={completeRound} />;
+    competition={{ group: state.group, player: state.round, players: rounds }}
+    fullscreen={fullscreen} musicControl={musicControl} onReturn={onReturn} onComplete={completeRound} />;
 }

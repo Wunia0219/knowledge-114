@@ -39,6 +39,7 @@ assert.deepEqual((await readdir(new URL('dist/' + siteDir, root))).sort(), siteA
 for (const path of [
   'config.json', 'assets/js/detective/engine.js', 'assets/js/detective/progress.js',
   'assets/vendor/pixi.esm.min.js', 'assets/audio/magic-workshop/bgm.mp3',
+  'assets/audio/spot-the-difference/joyride.mp3',
   ...siteArt.map(({ file }) => siteDir + file),
   ...workshopArt.assets.map(({ file }) => workshop + 'display/' + file),
   ...spotLevels.flatMap(({ panels, mask }) => [...panels, mask].map(path => spotDir + path)),
