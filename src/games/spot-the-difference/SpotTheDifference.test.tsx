@@ -5,6 +5,8 @@ import { SpotTheDifference } from './SpotTheDifference';
 import { matchPoint, type DifferenceMask } from './levels';
 import { COMPETITION_FEEDBACK_MS, COMPETITION_ROUND_MS, ROUND_FEEDBACK_MS,
   roundScore, shuffleDeck, standings, teamResult } from './rules';
+import hitSound from './audio/case-dialogue-blip.mp3?inline';
+import clearSound from './audio/case-confirm.mp3?inline';
 
 const { mask } = vi.hoisted(() => ({
   mask: {
@@ -93,13 +95,14 @@ it('大廳嘗試播放音樂，模式切換保留播放進度與暫停狀態', a
   play.mockRejectedValueOnce(new DOMException('Autoplay blocked', 'NotAllowedError'));
   const { container } = render(<SpotTheDifference />);
   const track = container.querySelector('audio')!;
+  const musicCalls = () => play.mock.contexts.filter(player => player === track);
   expect(track.loop).toBe(true);
   expect(track.src).toMatch(/\/joyride\.mp3$/);
-  expect(play).toHaveBeenCalledTimes(1);
+  expect(musicCalls()).toHaveLength(1);
   expect(screen.queryByRole('button', { name: '音樂' })).toBeNull();
   fireEvent.click(screen.getByRole('heading'));
   expect(track.paused).toBe(false);
-  expect(play).toHaveBeenCalledTimes(2);
+  expect(musicCalls()).toHaveLength(2);
   track.currentTime = 42;
 
   await click('單人模式');
@@ -109,7 +112,7 @@ it('大廳嘗試播放音樂，模式切換保留播放進度與暫停狀態', a
   const playingIcon = musicButton.querySelector('path')?.getAttribute('d');
   expect(playingIcon).toBeTruthy();
   expect(track.currentTime).toBe(42);
-  expect(play).toHaveBeenCalledTimes(2);
+  expect(musicCalls()).toHaveLength(2);
   await click('音樂');
   expect(musicButton.getAttribute('aria-pressed')).toBe('false');
   expect(musicButton.querySelector('path')?.getAttribute('d')).not.toBe(playingIcon);
@@ -117,7 +120,7 @@ it('大廳嘗試播放音樂，模式切換保留播放進度與暫停狀態', a
   await click('競賽模式');
   expect(track.paused).toBe(true);
   expect(track.currentTime).toBe(42);
-  expect(play).toHaveBeenCalledTimes(2);
+  expect(musicCalls()).toHaveLength(2);
 
   await click('音樂');
   await click('確認設定');
@@ -125,7 +128,61 @@ it('大廳嘗試播放音樂，模式切換保留播放進度與暫停狀態', a
   expect(container.querySelector('audio')).toBe(track);
   expect(track.paused).toBe(false);
   expect(track.currentTime).toBe(42);
-  expect(play).toHaveBeenCalledTimes(3);
+  expect(musicCalls()).toHaveLength(3);
+});
+
+it('音樂鍵控制找到和過關音效，點錯維持安靜，過關才降低背景樂', async () => {
+  const { container } = render(<SpotTheDifference />);
+  const track = container.querySelector('audio')!;
+  const normalVolume = track.volume;
+  const playingEffects = () => vi.mocked(HTMLMediaElement.prototype.play).mock.contexts
+    .filter((player): player is HTMLAudioElement => player instanceof HTMLAudioElement && player !== track);
+  const sourceOf = (player: HTMLAudioElement | undefined) => player?.getAttribute('src');
+  const preloaded = [...container.querySelectorAll<HTMLAudioElement>('audio[data-spot-sound]')];
+  expect(preloaded).toHaveLength(2);
+  expect(preloaded.every(clip => /^data:audio\/mpeg;base64,[A-Za-z0-9+/]{1000}/.test(clip.src))).toBe(true);
+
+  await click('單人模式');
+  expect(playingEffects()).toHaveLength(0);
+  pick('左圖', 10);
+  const found = playingEffects().at(-1);
+  expect(sourceOf(found)).toBe(hitSound);
+  expect(found?.paused).toBe(false);
+  await act(async () => { await vi.advanceTimersByTimeAsync(80); });
+  expect(track.volume).toBe(normalVolume);
+  const count = playingEffects().length;
+  pick('右圖', 10);
+  expect(playingEffects()).toHaveLength(count);
+
+  await click('音樂');
+  expect(track.paused).toBe(true);
+  expect(found?.paused).toBe(true);
+  pick('右圖', 30);
+  pick('右圖', 30, 0);
+  await click('遊戲首頁');
+  await click('競賽模式');
+  expect(playingEffects()).toHaveLength(count);
+  expect(track.paused).toBe(true);
+
+  await click('音樂');
+  expect(track.paused).toBe(false);
+  expect(playingEffects()).toHaveLength(count);
+  await click('增加組數');
+  await click('減少組數');
+  expect(playingEffects()).toHaveLength(count);
+  await click('確認設定');
+  await click('第 1 組開始');
+  pick('左圖', 10, 0);
+  expect(playingEffects()).toHaveLength(count);
+  expect(screen.getByText('−3 秒')).toBeTruthy();
+  for (const x of [10, 30, 50, 70, 90]) pick('左圖', x);
+  const cleared = playingEffects().at(-1)!;
+  expect(sourceOf(cleared)).toBe(clearSound);
+  await act(async () => { await vi.advanceTimersByTimeAsync(80); });
+  expect(track.volume).toBeLessThan(normalVolume);
+  fireEvent.ended(cleared);
+  await act(async () => { await vi.advanceTimersByTimeAsync(180); });
+  expect(track.volume).toBe(normalVolume);
 });
 
 it('全螢幕跟隨瀏覽器狀態且換關時維持', async () => {
@@ -183,6 +240,7 @@ it('競賽按各組人數進行，從設定、組間交接到排名保留全螢�
   expect((screen.getByRole('spinbutton', { name: '第 2 組人數' }) as HTMLInputElement).value).toBe('2');
   await click('確認設定');
   expect(screen.getByRole('heading', { name: '第 1 組準備' })).toBeTruthy();
+  expect(screen.queryByText('計分方式')).toBeNull();
   expect(container.querySelector('.spot-round-timer')).toBeNull();
   expectExpanded();
   await click('第 1 組開始');
@@ -244,7 +302,7 @@ it('組別翻頁保留已輸入的人數，超過目前組數的設定不影響�
   expect((screen.getByRole('spinbutton', { name: '第 1 組人數' }) as HTMLInputElement).value).toBe('3');
   expect((screen.getByRole('textbox', { name: '第 1 組組名' }) as HTMLInputElement).value).toBe('畫家隊');
   await click('確認設定');
-  expect(screen.getByText('3 人輪流・每人 3 分鐘')).toBeTruthy();
+  expect(screen.getByText('第 1 位先來，每人 3 分鐘。')).toBeTruthy();
 });
 
 it('限制組名五字，並在遊玩、交接和排行榜顯示組名', async () => {
@@ -306,7 +364,7 @@ it('同一處跨圖不重複計分或扣秒，連續錯誤各扣三秒，最後�
   pick('左圖', 20, 0);
   await act(async () => { await vi.advanceTimersByTimeAsync(1200); });
   expect(screen.getByText('2:44')).toBeTruthy();
-  expect(screen.getByText('剩餘 164 秒，時間獎勵 +164')).toBeTruthy();
+  expect(screen.getByText('時間加分 +164')).toBeTruthy();
   expect(screen.getByLabelText('累積分數').textContent).toBe('1664');
   await act(async () => { await vi.advanceTimersByTimeAsync(COMPETITION_FEEDBACK_MS); });
   expect(screen.getByText('1664.0')).toBeTruthy();

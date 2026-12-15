@@ -5,6 +5,7 @@ import { Competition, CompetitionSetup, type CompetitionPlan } from './Competiti
 import { ExhibitBoard } from './ExhibitBoard';
 import { art, levels } from './levels';
 import { shuffleDeck } from './rules';
+import { createSoundEffects, type SoundCue } from './sound-effects';
 import './home.css';
 
 const backgrounds = {
@@ -12,15 +13,32 @@ const backgrounds = {
   '--spot-home-portrait': `url("${art}playful-gallery-portrait-v2.webp")`,
 } as CSSProperties;
 const musicSrc = `${import.meta.env.BASE_URL}assets/audio/spot-the-difference/joyride.mp3`;
+const musicVolume = .20;
+const musicDuringClear = .155;
 
-function Solo({ fullscreenControl, musicControl, onReturn }: { fullscreenControl: ReactNode; musicControl: ReactNode; onReturn(): void }) {
+function setMusicVolume(track: HTMLAudioElement, target: number, duration: number) {
+  const start = performance.now();
+  const initial = track.volume;
+  let frame = 0;
+  function tick(now: number) {
+    const fraction = Math.min(1, Math.max(0, now - start) / duration);
+    track.volume = initial + (target - initial) * fraction;
+    if (fraction < 1) frame = requestAnimationFrame(tick);
+  }
+  frame = requestAnimationFrame(tick);
+  return () => cancelAnimationFrame(frame);
+}
+
+function Solo({ onReturn, ...controls }: {
+  fullscreenControl: ReactNode; musicControl: ReactNode; playSound(cue: SoundCue): void; onReturn(): void;
+}) {
   const [state, setState] = useState(() => ({ deck: shuffleDeck(levels), index: 0 }));
   const next = useCallback(() => setState(current => {
     if (current.index + 1 < current.deck.length) return { ...current, index: current.index + 1 };
     return { deck: shuffleDeck(levels, current.deck[current.index]), index: 0 };
   }), []);
   const level = state.deck[state.index];
-  return <ExhibitBoard key={level.id} level={level} fullscreenControl={fullscreenControl} musicControl={musicControl} onReturn={onReturn} onComplete={next} />;
+  return <ExhibitBoard key={level.id} level={level} {...controls} onReturn={onReturn} onComplete={next} />;
 }
 
 type Screen = { kind: 'home' | 'solo' | 'setup' } | { kind: 'competition'; plan: CompetitionPlan };
@@ -28,15 +46,32 @@ type Screen = { kind: 'home' | 'solo' | 'setup' } | { kind: 'competition'; plan:
 export function SpotTheDifference() {
   const [screen, setScreen] = useState<Screen>({ kind: 'home' });
   const [fullscreenMode, setFullscreenMode] = useState<'off' | 'native' | 'expanded'>('off');
-  const [musicPlaying, setMusicPlaying] = useState(false);
+  const [soundEnabled, setSoundEnabled] = useState(true);
   const shell = useRef<HTMLDivElement>(null);
   const fullscreenPending = useRef(false);
   const track = useRef<HTMLAudioElement>(null);
-  const musicWanted = useRef(true);
+  const effectsHost = useRef<HTMLDivElement>(null);
+  const stopVolumeChange = useRef<() => void>(undefined);
+  const soundWanted = useRef(true);
+  const [effects] = useState(() => createSoundEffects(() => effectsHost.current, duck => {
+    const audio = track.current;
+    if (!audio) return;
+    stopVolumeChange.current?.();
+    const target = duck ? musicDuringClear : musicVolume;
+    if (soundWanted.current) {
+      stopVolumeChange.current = setMusicVolume(audio, target, duck ? 65 : 150);
+    } else {
+      audio.volume = target;
+    }
+  }));
+
+  const playSound = useCallback((cue: SoundCue) => {
+    if (soundWanted.current && !document.hidden) effects.play(cue);
+  }, [effects]);
 
   const resumeMusic = useCallback(() => {
     const audio = track.current;
-    if (musicWanted.current && audio?.paused) {
+    if (soundWanted.current && audio?.paused) {
       void audio.play().catch(() => { /* If autoplay is blocked, retry on user interaction. */ });
     }
   }, []);
@@ -48,7 +83,8 @@ export function SpotTheDifference() {
       if (event.target instanceof Element && event.target.closest('[data-spot-music-control]')) return;
       resumeMusic();
     }
-    audio.volume = .22;
+    audio.volume = musicVolume;
+    effects.preload();
     resumeMusic();
     document.addEventListener('click', resumeAfterInteraction);
     document.addEventListener('keydown', resumeAfterInteraction);
@@ -56,15 +92,24 @@ export function SpotTheDifference() {
       document.removeEventListener('click', resumeAfterInteraction);
       document.removeEventListener('keydown', resumeAfterInteraction);
       audio.pause();
+      effects.stop();
+      stopVolumeChange.current?.();
+      stopVolumeChange.current = undefined;
     };
-  }, [resumeMusic]);
+  }, [effects, resumeMusic]);
 
-  function toggleMusic() {
-    const audio = track.current;
-    if (!audio) return;
-    musicWanted.current = audio.paused;
-    if (audio.paused) resumeMusic();
-    else audio.pause();
+  function toggleSound() {
+    const enabled = !soundWanted.current;
+    soundWanted.current = enabled;
+    setSoundEnabled(enabled);
+    if (enabled) resumeMusic();
+    else {
+      track.current?.pause();
+      effects.stop();
+      stopVolumeChange.current?.();
+      stopVolumeChange.current = undefined;
+      if (track.current) track.current.volume = musicVolume;
+    }
   }
 
   useEffect(() => {
@@ -118,14 +163,14 @@ export function SpotTheDifference() {
     title={fullscreenLabel} onClick={toggleFullscreen}>
     <Icon name={fullscreen ? 'exitFullscreen' : 'fullscreen'} /><span className="spot-toolbar-label">{fullscreenLabel}</span>
   </button>;
-  const musicControl = <button type="button" className="spot-paper-button" data-spot-music-control aria-label="音樂" aria-pressed={musicPlaying}
-    title={musicPlaying ? '暫停音樂' : '播放音樂'} onClick={toggleMusic}>
-    <Icon name={musicPlaying ? 'music' : 'musicMuted'} /><span className="spot-toolbar-label">音樂</span>
+  const musicControl = <button type="button" className="spot-paper-button" data-spot-music-control aria-label="音樂" aria-pressed={soundEnabled}
+    title={soundEnabled ? '關閉音樂和音效' : '開啟音樂和音效'} onClick={toggleSound}>
+    <Icon name={soundEnabled ? 'music' : 'musicMuted'} /><span className="spot-toolbar-label">音樂</span>
   </button>;
 
   return <>
-    <audio ref={track} src={musicSrc} loop preload="metadata" hidden
-      onPlay={() => setMusicPlaying(true)} onPause={() => setMusicPlaying(false)} onError={() => setMusicPlaying(false)} />
+    <audio ref={track} src={musicSrc} loop preload="metadata" hidden />
+    <div ref={effectsHost} hidden />
     <div className="spot-game-shell" ref={shell} data-expanded={fullscreenMode === 'expanded' || undefined}>
       {screen.kind === 'home' && <main className="spot-home" aria-labelledby="spot-title" style={backgrounds}>
         <a className="spot-paper-button spot-home-back" href={gamesShelfHref} aria-label="返回遊戲選單">
@@ -146,11 +191,11 @@ export function SpotTheDifference() {
           </div>
         </div>
       </main>}
-      {screen.kind === 'solo' && <Solo fullscreenControl={fullscreenControl} musicControl={musicControl} onReturn={home} />}
+      {screen.kind === 'solo' && <Solo fullscreenControl={fullscreenControl} musicControl={musicControl} playSound={playSound} onReturn={home} />}
       {screen.kind === 'setup' && <CompetitionSetup fullscreenControl={fullscreenControl} musicControl={musicControl}
         onReturn={home} onStart={plan => setScreen({ kind: 'competition', plan })} />}
       {screen.kind === 'competition' && <Competition plan={screen.plan} fullscreenControl={fullscreenControl}
-        musicControl={musicControl} onReturn={home} />}
+        musicControl={musicControl} playSound={playSound} onReturn={home} />}
     </div>
   </>;
 }

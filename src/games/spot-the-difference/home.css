@@ -3,6 +3,22 @@
   overscroll-behavior: none;
 }
 
+@media (any-pointer: fine) and (forced-colors: none) {
+  .spot-game-shell {
+    /* 32 × 32 paper cutout. Align clicks with the center of the lens. */
+    --spot-magnifier: url('../../../assets/images/spot-the-difference/paper-magnifier-cursor.png') 11 11;
+    cursor: var(--spot-magnifier), auto;
+  }
+
+  .spot-game-shell :is(a[href], .spot-paper-button:not(:disabled), summary) {
+    cursor: var(--spot-magnifier), pointer;
+  }
+
+  .spot-game-shell .spot-hit-area:not([aria-disabled='true']) {
+    cursor: var(--spot-magnifier), crosshair;
+  }
+}
+
 .spot-home {
   --spot-home-background: var(--spot-home-landscape);
   --spot-home-fg: #193d5b;

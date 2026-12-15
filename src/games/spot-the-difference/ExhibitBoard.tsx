@@ -4,6 +4,7 @@ import { art, loadMask, matchPoint, type DifferenceMask, type Level, type Match,
 import { COMPETITION_FEEDBACK_MS, COMPETITION_ROUND_MS, DIFFERENCES, HIT_POINTS, MISS_SECONDS,
   ROUND_FEEDBACK_MS, roundScore, secondsLeft, type Score } from './rules';
 import { mountExhibit } from './scene';
+import type { SoundCue } from './sound-effects';
 import './gallery.css';
 
 const sides = ['左圖', '右圖'] as const;
@@ -16,7 +17,7 @@ const coordinateStyle = ({ x, y }: Point) => ({ left: `${x * 100}%`, top: `${y *
 const unit = (n: number) => Math.max(.001, Math.min(.999, n));
 
 type Stamp = Match & { repeats?: number };
-type Feedback = { side: number; point: Point; kind: 'hit' | 'miss'; sequence: number };
+type Feedback = { side: number; point: Point; kind: SoundCue | 'miss'; sequence: number };
 
 function ScoreCounter({ answers, bonus }: Score) {
   const [added, setAdded] = useState(0);
@@ -88,10 +89,10 @@ function Painting({ level, side, found, feedback, playable, onGuess }: PaintingP
       {found.map((match, i) =>
         <span key={`${match.id}-${match.repeats ?? 0}`} className="spot-match" data-order={i + 1}
           style={coordinateStyle(match)} aria-hidden="true">{i + 1}</span>)}
-      {feedback?.side === side && <span key={feedback.sequence} className="spot-float" data-kind={feedback.kind}
+      {feedback?.side === side && <span key={feedback.sequence} className="spot-float" data-kind={feedback.kind === 'miss' ? 'miss' : 'hit'}
         style={{ left: `clamp(1.5em, ${feedback.point.x * 100}%, 100% - 1.5em)`,
           top: `max(2.2em, ${feedback.point.y * 100}%)` }} aria-hidden="true">
-        {feedback.kind === 'hit' ? `+${HIT_POINTS}` : `−${MISS_SECONDS} 秒`}
+        {feedback.kind === 'miss' ? `−${MISS_SECONDS} 秒` : `+${HIT_POINTS}`}
       </span>}
     </button>
   </div>;
@@ -111,11 +112,12 @@ interface ExhibitBoardProps {
   competition?: { group: number; name?: string; player: number; players: number };
   fullscreenControl: ReactNode;
   musicControl: ReactNode;
+  playSound(cue: SoundCue): void;
   onReturn(): void;
   onComplete(score: Score): void;
 }
 
-export function ExhibitBoard({ level, competition, fullscreenControl, musicControl, onReturn, onComplete }: ExhibitBoardProps) {
+export function ExhibitBoard({ level, competition, fullscreenControl, musicControl, playSound, onReturn, onComplete }: ExhibitBoardProps) {
   const stage = useRef<HTMLDivElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const maskRef = useRef<DifferenceMask | null>(null);
@@ -182,34 +184,43 @@ export function ExhibitBoard({ level, competition, fullscreenControl, musicContr
 
   function guess(side: number, point: Point, radius: number, stamp?: Stamp) {
     const mask = maskRef.current;
-    if (!mask) return;
-    const match = matchPoint(mask, point, radius) ?? stamp;
+    if (!mask || round.phase !== 'playing') return;
     const now = Date.now();
-    setRound(current => {
-      if (current.phase !== 'playing') return current;
-      if (current.deadline !== null && now >= current.deadline) {
-        return { ...current, phase: 'timeout', remaining: 0, message: '時間到！' };
+    if (round.deadline !== null && now >= round.deadline) {
+      setRound({ ...round, phase: 'timeout', remaining: 0, message: '時間到！' });
+      return;
+    }
+
+    // Keep media playback in the player's click or keyboard activation.
+    function respond(kind: Feedback['kind']): Feedback {
+      if (kind !== 'miss') playSound(kind);
+      return { side, point, kind, sequence: (feedback?.sequence ?? 0) + 1 };
+    }
+
+    const match = matchPoint(mask, point, radius) ?? stamp;
+    if (!match) {
+      const miss = respond('miss');
+      if (round.deadline === null) {
+        setRound({ ...round, feedback: miss, message: '這裡一樣，再看看。' });
+        return;
       }
-      const sequence = (current.feedback?.sequence ?? 0) + 1;
-      if (!match) {
-        if (current.deadline === null) return { ...current, message: '這裡一樣，再看看。' };
-        const deadline = current.deadline - MISS_SECONDS * 1000;
-        const remaining = secondsLeft(deadline, now);
-        return { ...current, deadline, remaining, phase: remaining ? 'playing' : 'timeout',
-          feedback: { side, point, kind: 'miss', sequence },
-          message: remaining ? `這裡一樣，扣 ${MISS_SECONDS} 秒，剩下 ${remaining} 秒。` : '時間到！' };
-      }
-      if (current.found.some(hit => hit.id === match.id)) {
-        const found = current.found.map(hit => hit.id === match.id ? { ...hit, repeats: (hit.repeats ?? 0) + 1 } : hit);
-        return { ...current, found, message: '這一處已經找到了。' };
-      }
-      const next = [...current.found, match];
-      const cleared = next.length === DIFFERENCES;
-      return { ...current, found: next, phase: cleared ? 'cleared' : 'playing',
-        remaining: current.deadline === null ? 0 : secondsLeft(current.deadline, now),
-        feedback: timed ? { side, point, kind: 'hit', sequence } : undefined,
-        message: cleared ? '五處都找到了！' : `找到第 ${next.length} 處！` + (timed ? `加 ${HIT_POINTS} 分。` : '') };
-    });
+      const deadline = round.deadline - MISS_SECONDS * 1000;
+      const remaining = secondsLeft(deadline, now);
+      setRound({ ...round, deadline, remaining, phase: remaining ? 'playing' : 'timeout', feedback: miss,
+        message: remaining ? `這裡一樣，扣 ${MISS_SECONDS} 秒，剩下 ${remaining} 秒。` : '時間到！' });
+      return;
+    }
+    if (round.found.some(hit => hit.id === match.id)) {
+      const found = round.found.map(hit => hit.id === match.id ? { ...hit, repeats: (hit.repeats ?? 0) + 1 } : hit);
+      setRound({ ...round, found, message: '這一處已經找到了。' });
+      return;
+    }
+    const next = [...round.found, match];
+    const cleared = next.length === DIFFERENCES;
+    setRound({ ...round, found: next, phase: cleared ? 'cleared' : 'playing',
+      remaining: round.deadline === null ? 0 : secondsLeft(round.deadline, now),
+      feedback: respond(cleared ? 'clear' : 'hit'),
+      message: cleared ? '五處都找到了！' : `找到第 ${next.length} 處！` + (timed ? `加 ${HIT_POINTS} 分。` : '') });
   }
 
   function retry() {
@@ -218,7 +229,7 @@ export function ExhibitBoard({ level, competition, fullscreenControl, musicContr
     setAttempt(value => value + 1);
   }
 
-  const painting = { level, playable, found, feedback, onGuess: guess };
+  const painting = { level, playable, found, feedback: timed ? feedback : undefined, onGuess: guess };
   return <main className="spot-gallery spot-gallery-room" data-competition={timed || undefined} aria-labelledby="spot-round-title"
     style={{ '--spot-painting-ratio': level.width / level.height } as CSSProperties}>
     <header className="spot-toolbar spot-play-toolbar">
@@ -262,15 +273,15 @@ export function ExhibitBoard({ level, competition, fullscreenControl, musicContr
         <span aria-hidden="true">第</span><strong aria-hidden="true">{competition.player}/{competition.players}</strong><span aria-hidden="true">位</span>
       </div>}
       <div className="spot-exhibit-canvas" aria-hidden="true" />
-      {round.phase === 'loading' && <div className="spot-art-error" role="status">畫作載入中…</div>}
+      {round.phase === 'loading' && <div className="spot-art-error" role="status">畫還在準備中…</div>}
       {round.phase === 'error' && <div className="spot-art-error">
-        <p role="alert">這幅畫暫時無法載入。</p>
-        <button type="button" className="spot-paper-button" onClick={retry}>重新載入</button>
+        <p role="alert">這幅畫還沒出現，再試一次吧。</p>
+        <button type="button" className="spot-paper-button" onClick={retry}>再試一次</button>
       </div>}
       <div className={timed && resolved ? 'spot-round-result' : 'spot-visually-hidden'} role="status">
         <span>{message}</span>
         {timed && resolved && <>
-          {score.bonus > 0 && <span className="spot-bonus">剩餘 {score.bonus} 秒，時間獎勵 +{score.bonus}</span>}
+          {score.bonus > 0 && <span className="spot-bonus">時間加分 +{score.bonus}</span>}
           <strong>{score.total} 分</strong>
         </>}
       </div>

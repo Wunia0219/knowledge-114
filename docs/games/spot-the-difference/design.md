@@ -25,6 +25,8 @@
 
 背景音樂是 ithappy studios《Joyland Music Pack》第八首〈Joyride〉。大廳載入即嘗試循環播放，若瀏覽器要求互動，會在首次點擊或按鍵時啟動。單人模式、競賽和返回大廳共用同一播放器，遊戲內可暫停與接續。原始 WAV 保留在使用者提供的音樂包，網站載入 MP3 版本。
 
+找到差異用 `Dialogue_Blip`，找齊五處用降調、縮短的 `Confirm`。兩段音效出自 Case Portman Audio 的《Cute & Cozy UI Audio Free Sample》。過關音響起時背景樂會稍微放低。原有的音樂按鈕會一起開關背景音樂和音效。
+
 ## 美術來源
 
 [關卡索引](../../../assets/images/spot-the-difference/levels/index.json) 記錄每幅畫的尺寸、畫檔及遮罩。素材源自本機 `.art-output/spot-the-difference/verified/` 的 20 關驗收版。[整理腳本](../../../scripts/prepare-spot-the-difference.py) 依每幅的左上角錨點裁切，略過分隔線並以無損 WebP 輸出。腳本逐像素比對輸出與原圖，並驗證所有差異都由答案遮罩標記。
@@ -39,6 +41,8 @@
 | 畫作展間 | 霧藍背景上以一張不對稱圓角米色紙襯包住兩幅畫作。首頁與遊戲控制共用有切角、厚紙邊與柔和角落陰影的指路牌按鈕，滑鼠懸停時略微浮起。答對標記依發現順序出現，五枚手繪紙貼各有不同的顏色與輪廓。 |
 | 選關構圖 | 展覽冊每頁以現有畫作配展品名稱，預留翻頁和返回。 |
 | 過關構圖 | 五個菱形填滿後亮起展燈，完成展牌預留「下一關」與「回展覽冊」兩個操作。 |
+
+遊戲內的滑鼠游標使用手繪的 [紙片放大鏡](../../../assets/images/spot-the-difference/paper-magnifier-cursor.png)。圖檔為 32 × 32 像素，透明留白包含紙邊陰影，點擊位置在鏡片中央。輸入框使用一般文字游標。
 
 選關和過關的畫面目前是美術構圖稿。 [選關與過關構圖](art/screen-concepts-v1.png)
 

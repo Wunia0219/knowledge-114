@@ -2,7 +2,8 @@ import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from 
 import { Icon } from '../../components/Icon';
 import { ExhibitBoard } from './ExhibitBoard';
 import { levels } from './levels';
-import { COMPETITION_ROUND_MS, HIT_POINTS, MISS_SECONDS, shuffleDeck, standings, teamResult, validCount,
+import type { SoundCue } from './sound-effects';
+import { COMPETITION_ROUND_MS, shuffleDeck, standings, teamResult, validCount,
   type Score, type TeamResult } from './rules';
 
 const DEFAULT_PEOPLE = 4;
@@ -90,7 +91,7 @@ export function CompetitionSetup({ onStart, ...controls }: CompetitionControls &
   }
 
   return <CompetitionScreen title="競賽設定" variant="setup" {...controls}>
-    <p className="spot-session-note">共用一台裝置，每人玩一關，每關 {roundMinutes} 分鐘。</p>
+    <p className="spot-session-note">輪流找不同，每人有 {roundMinutes} 分鐘。</p>
     <form className="spot-setup" noValidate onSubmit={event => {
       event.preventDefault();
       if (!total || invalidGroup || invalidName) return;
@@ -136,10 +137,10 @@ export function CompetitionSetup({ onStart, ...controls }: CompetitionControls &
         </fieldset>
       </div>
       <div className="spot-setup-footer">
-        <span id="spot-group-name-guide" className="spot-setup-status" role="status">{!total ? '請輸入大於 0 的組數。' : invalidGroup
-          ? `第 ${invalidGroup[0]} 組人數須為正整數。` : invalidName
+        <span id="spot-group-name-guide" className="spot-setup-status" role="status">{!total ? '組數至少要有 1 組。' : invalidGroup
+          ? `第 ${invalidGroup[0]} 組請填人數，例如 4 人。` : invalidName
             ? `第 ${invalidName[0]} 組的組名最多 ${GROUP_NAME_LIMIT} 個字。`
-            : `組名最多 ${GROUP_NAME_LIMIT} 字・每組預設 ${DEFAULT_PEOPLE} 人`}</span>
+            : `組名最多 ${GROUP_NAME_LIMIT} 個字`}</span>
         <button type="submit" className="spot-paper-button spot-paper-forward spot-session-primary"
           disabled={!total || !!invalidGroup || !!invalidName}>確認設定 <Icon name="arrow" /></button>
       </div>
@@ -149,17 +150,17 @@ export function CompetitionSetup({ onStart, ...controls }: CompetitionControls &
 
 function TeamScores({ team, name, rank }: { team: TeamResult; name?: string; rank?: number }) {
   const numberLabel = `第 ${team.group} 組`;
-  return <details className="spot-team-scores">
+  return <details className="spot-team-scores" data-rank={rank}>
     <summary>
       {rank !== undefined && <span className="spot-rank">第 {rank} 名</span>}
       <span className="spot-team-label">
         {name ? <>{name} <small>{numberLabel}</small></> : numberLabel}
         {rank === undefined && !name && '成績'}
       </span>
-      <span>平均 <strong>{team.average.toFixed(1)}</strong> 分</span>
+      <span className="spot-team-average"><span>平均</span> <strong>{team.average.toFixed(1)}</strong> 分</span>
     </summary>
     <table aria-label={`${name ? `${name}（${numberLabel}）` : numberLabel}個人成績`}>
-      <thead><tr><th>組員</th><th>答對分</th><th>時間獎勵</th><th>總分</th></tr></thead>
+      <thead><tr><th>組員</th><th>答對得分</th><th>時間加分</th><th>總分</th></tr></thead>
       <tbody>{team.scores.map(({ answers, bonus, total }, i) => <tr key={i}>
         <th scope="row">第 {i + 1} 位</th><td>{answers}</td><td>+{bonus}</td><td>{total}</td>
       </tr>)}</tbody>
@@ -173,7 +174,9 @@ interface Session {
   teams: TeamResult[];
 }
 
-export function Competition({ plan, ...controls }: CompetitionControls & { plan: CompetitionPlan }) {
+export function Competition({ plan, playSound, ...controls }: CompetitionControls & {
+  plan: CompetitionPlan; playSound(cue: SoundCue): void;
+}) {
   const [deck] = useState(() => shuffleDeck(levels));
   const [state, setState] = useState<Session>({ phase: 'handoff', scores: [], teams: [] });
   const group = state.teams.length + 1;
@@ -192,32 +195,31 @@ export function Competition({ plan, ...controls }: CompetitionControls & { plan:
 
   if (state.phase === 'complete') {
     return <CompetitionScreen title="競賽結束" variant="results" {...controls}>
-      <p className="spot-session-note">點選組別查看個人成績。</p>
+      <p className="spot-session-note">點開組名，看看每個人的分數。</p>
       <div className="spot-standings">
         {standings(state.teams).map(team => <TeamScores key={team.group} team={team} name={plan.names[team.group]} rank={team.rank} />)}
       </div>
-      <button className="spot-paper-button" type="button" onClick={controls.onReturn}>回到遊戲首頁</button>
+      <footer className="spot-results-footer">
+        <button className="spot-paper-button" type="button" onClick={controls.onReturn}>
+          <Icon name="back" />回到遊戲首頁
+        </button>
+      </footer>
     </CompetitionScreen>;
   }
   if (state.phase === 'handoff') {
     const previous = state.teams.at(-1);
     return <CompetitionScreen title={`${groupLabel}${name ? ' ' : ''}準備`} variant="handoff" {...controls}>
-      <p className="spot-session-note">{previous ? `請把裝置交給${groupLabel}。` : '請讓第 1 位玩家就位。'}</p>
       <div className="spot-handoff-start">
-        <p>{rounds} 人輪流・每人 {roundMinutes} 分鐘</p>
+        <p>{rounds === 1 ? `你有 ${roundMinutes} 分鐘可以找不同。` : `第 1 位先來，每人 ${roundMinutes} 分鐘。`}</p>
         <button className="spot-paper-button spot-paper-forward spot-session-primary" type="button"
           onClick={() => setState({ ...state, phase: 'playing' })}>
           {groupLabel}{name ? ' ' : ''}開始 <Icon name="arrow" />
         </button>
       </div>
       {previous && <TeamScores team={previous} name={plan.names[previous.group]} />}
-      <details className="spot-rules" open={!previous}>
-        <summary>計分方式</summary>
-        <p>每找到一處加 {HIT_POINTS} 分，點錯扣 {MISS_SECONDS} 秒。<br />全部找齊，剩下每秒再加 1 分。</p>
-      </details>
     </CompetitionScreen>;
   }
   return <ExhibitBoard key={`${group}-${player}`} level={deck[(player - 1) % deck.length]}
     competition={{ group, name, player, players: rounds }}
-    {...controls} onComplete={completeRound} />;
+    {...controls} playSound={playSound} onComplete={completeRound} />;
 }

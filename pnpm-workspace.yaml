@@ -1,2 +1,5 @@
+allowBuilds:
+  esbuild: set this to true or false
+  workerd: set this to true or false
 overrides:
   rolldown: '1.2.19'
