@@ -19,6 +19,6 @@
 
 木牌刻字由 Fraktur 英文及簡語生活體中文組成。執行 `python scripts/draw-guild-wordmark.py NotoSansMath-Regular.ttf AbbrFesFont.ttf` 重建透明原稿。
 
-羊皮紙大標使用簡語生活體，小字使用芫荽。安裝 fonttools、brotli 後，執行 `python scripts/prepare-guild-font.py Iansui-Regular.ttf AbbrFesFont.ttf` 重建兩套 WOFF2 子集。[簡語生活體授權](../../assets/fonts/site/abbr-fes-ofl.txt) · [芫荽授權](../../assets/fonts/site/OFL.txt)
+羊皮紙大標使用簡語生活體，小字使用芫荽。安裝 fonttools、brotli 後，修改入口、選單或卡片標題時可執行 `python scripts/prepare-guild-font.py --check` 檢查手寫字是否齊全。執行 `python scripts/prepare-guild-font.py Iansui-Regular.ttf AbbrFesFont.ttf` 重建兩套 WOFF2 子集。[簡語生活體授權](../../assets/fonts/site/abbr-fes-ofl.txt) · [芫荽授權](../../assets/fonts/site/OFL.txt)
 
 [原稿與來源](../world/art/site/manifest.json) · [現役網站圖片清單](../world/art/site/display-manifest.json) · [網站圖片輸出](../../scripts/prepare-site-art.py) · [首頁樣式](../../src/styles/home-forest.css)

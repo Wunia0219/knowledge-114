@@ -28,6 +28,9 @@
   font: 400 clamp(1.1rem, 2.5vw, 1.75rem)/1.15 var(--board-heading-font);
 }
 
+/* The heading receives focus on navigation but is not a control. */
+.lobby-games-header h2[tabindex="-1"]:focus { outline: none; }
+
 .lobby-game-button {
   position: relative;
   isolation: isolate;

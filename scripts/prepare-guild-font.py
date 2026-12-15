@@ -27,24 +27,43 @@ def save_font(font, directory, family):
     font.save(directory / (family.lower().replace(' ', '-') + '.woff2'))
 
 
+def heading_text(root, app):
+    titles = findall(r"name:\s*'([^']+)'", app)
+    for category in ('game', 'science'):
+        entries = (root / f'src/content/{category}Entrances.ts').read_text(encoding='utf-8')
+        titles.extend(findall(r"title:\s*'([^']+)'", entries))
+    menu = (root / 'src/app/LobbyShelf.tsx').read_text(encoding='utf-8')
+    titles.extend(findall(r"title:\s*'([^']+)'", menu))
+    header = (root / 'src/app/ShelfHeader.tsx').read_text(encoding='utf-8')
+    titles.extend(findall(r'[\u3400-\u9fff]+', header))
+    teacher = (root / 'src/app/TeacherTools.tsx').read_text(encoding='utf-8')
+    titles.extend(findall(r'<strong>([^<]+)</strong>', teacher))
+    return ''.join(titles)
+
+
+def check_headings(font, labels):
+    missing = set(labels) - set(map(chr, font.getBestCmap()))
+    if missing:
+        raise ValueError('公會手寫字缺字：' + ''.join(sorted(missing)))
+
+
 def main():
     root = Path(__file__).resolve().parents[1]
     directory = root / 'assets/fonts/site'
     text = (root / 'src/app/App.tsx').read_text(encoding='utf-8')
+    if sys.argv[1] == '--check':
+        with TTFont(directory / 'guild-handwriting.woff2') as font:
+            check_headings(font, heading_text(root, text))
+        return
     with TTFont(sys.argv[1], recalcTimestamp=False) as font:
         subset_font(font, text)
         save_font(font, directory, 'Guild Lettering')
     if len(sys.argv) > 2:
-        titles = findall(r"name:\s*'([^']+)'|id=\"lobby-label-world\"[^>]*>([^<]+)", text)
-        entries = '\n'.join((root / f'src/content/{category}Entrances.ts').read_text(encoding='utf-8')
-                            for category in ('game', 'science'))
-        menu = (root / 'src/app/LobbyShelf.tsx').read_text(encoding='utf-8')
-        card_titles = findall(r"title:\s*'([^']+)'", entries)
-        menu_labels = findall(r'[\u3400-\u9fff]+', menu)
-        heading_text = ''.join([*(left + right for left, right in titles), *card_titles, *menu_labels])
+        labels = heading_text(root, text)
         with TTFont(sys.argv[2], recalcTimestamp=False) as font:
             # Keep full navigation labels even when the upstream face defines abbreviations.
-            subset_font(font, heading_text, keep_substitutions=False)
+            subset_font(font, labels, keep_substitutions=False)
+            check_headings(font, labels)
             save_font(font, directory, 'Guild Handwriting')
 
 
