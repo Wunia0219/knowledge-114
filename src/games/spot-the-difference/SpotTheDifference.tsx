@@ -1,14 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { gamesShelfHref } from '../../components/GameReturnLink';
 import { Icon } from '../../components/Icon';
 import { Competition, CompetitionSetup, type CompetitionPlan } from './Competition';
 import { ExhibitBoard } from './ExhibitBoard';
 import { createExhibitDeck, type ExhibitDeck } from './exhibit-deck';
-import { art, type Level } from './levels';
+import type { Level } from './levels';
+import { GalleryBack, GalleryTitle, musicSrc } from './GalleryArt';
 import { createSoundEffects, type SoundCue } from './sound-effects';
 import './home.css';
 
-const musicSrc = `${import.meta.env.BASE_URL}assets/audio/spot-the-difference/joyride.mp3`;
 const musicVolume = .20;
 const musicDuringClear = .155;
 
@@ -36,7 +35,7 @@ function Solo({ deck, onReturn, ...controls }: {
 
 type Screen = { kind: 'home' | 'solo' | 'setup' } | { kind: 'competition'; plan: CompetitionPlan };
 
-export function SpotTheDifference({ levels }: { levels: Level[] }) {
+export function SpotTheDifference({ levels, music = musicSrc }: { levels: Level[]; music?: string }) {
   const deck = useMemo(() => createExhibitDeck(levels), [levels]);
   const [screen, setScreen] = useState<Screen>({ kind: 'home' });
   const [fullscreenMode, setFullscreenMode] = useState<'off' | 'native' | 'expanded'>('off');
@@ -66,7 +65,7 @@ export function SpotTheDifference({ levels }: { levels: Level[] }) {
   const resumeMusic = useCallback(() => {
     const audio = track.current;
     if (soundWanted.current && audio?.paused) {
-      void audio.play().catch(() => { /* If autoplay is blocked, retry on user interaction. */ });
+      void audio.play().catch(() => { /* 瀏覽器限制自動播放時，等下一次操作再試。 */ });
     }
   }, []);
 
@@ -162,34 +161,25 @@ export function SpotTheDifference({ levels }: { levels: Level[] }) {
     <Icon name={soundEnabled ? 'music' : 'musicMuted'} /><span className="spot-toolbar-label">音樂</span>
   </button>;
 
+  const controls = { fullscreenControl, musicControl, onReturn: home };
   return <>
-    <audio ref={track} src={musicSrc} loop preload="metadata" hidden />
+    <audio ref={track} src={music} loop preload="auto" hidden />
     <div ref={effectsHost} hidden />
     <div className="spot-game-shell" ref={shell} data-expanded={fullscreenMode === 'expanded' || undefined}>
       {screen.kind === 'home' && <main className="spot-home" aria-labelledby="spot-title">
-        <a className="spot-paper-button spot-home-back" href={gamesShelfHref} aria-label="返回遊戲選單">
-          <Icon name="back" />
-          <span>返回</span>
-        </a>
+        <GalleryBack />
         {fullscreen && <div className="spot-home-fullscreen">{fullscreenControl}</div>}
         <div className="spot-home-menu">
-          <h1 id="spot-title" className="spot-home-lockup" aria-label="大耳狗來找碴">
-            <img className="spot-home-mascot" src={art + 'cinnamoroll-title-mascot-v2.webp'} alt=""
-              width="1200" height="746" draggable={false} />
-            <img className="spot-home-title" src={art + 'find-differences-lettering-v1.webp'} alt=""
-              width="984" height="370" draggable={false} />
-          </h1>
+          <GalleryTitle />
           <div className="spot-home-modes">
             <button type="button" className="spot-paper-button spot-mode" onClick={() => setScreen({ kind: 'solo' })}>單人模式</button>
             <button type="button" className="spot-paper-button spot-mode spot-paper-accent" onClick={() => setScreen({ kind: 'setup' })}>競賽模式</button>
           </div>
         </div>
       </main>}
-      {screen.kind === 'solo' && <Solo deck={deck} fullscreenControl={fullscreenControl} musicControl={musicControl} playSound={playSound} onReturn={home} />}
-      {screen.kind === 'setup' && <CompetitionSetup fullscreenControl={fullscreenControl} musicControl={musicControl}
-        onReturn={home} onStart={plan => setScreen({ kind: 'competition', plan })} />}
-      {screen.kind === 'competition' && <Competition deck={deck} plan={screen.plan} fullscreenControl={fullscreenControl}
-        musicControl={musicControl} playSound={playSound} onReturn={home} />}
+      {screen.kind === 'solo' && <Solo {...controls} deck={deck} playSound={playSound} />}
+      {screen.kind === 'setup' && <CompetitionSetup {...controls} onStart={plan => setScreen({ kind: 'competition', plan })} />}
+      {screen.kind === 'competition' && <Competition {...controls} deck={deck} plan={screen.plan} playSound={playSound} />}
     </div>
   </>;
 }

@@ -5,7 +5,7 @@
 
 @media (any-pointer: fine) and (forced-colors: none) {
   .spot-game-shell {
-    /* 32px × 1.15, rounded to a whole pixel. Hotspot at the clear lens center. */
+    /* 點擊熱點對齊透明鏡片中心。 */
     --spot-magnifier: url('../../../assets/images/spot-the-difference/paper-magnifier-cursor-v2.svg') 13 13;
     cursor: var(--spot-magnifier), auto;
   }
@@ -32,7 +32,7 @@
 .spot-loading {
   --spot-loading-tint: #e3f3fa3d;
   --spot-loading-letter-edge: #effaff;
-  /* Leave room for the animated check beside the fill at narrow widths. */
+  /* 窄螢幕也要預留完成勾號的位置。 */
   --sk-progress-width: min(280px, 72vw, calc(100vw - 104px));
   --sk-ink: #193d5b;
   --sk-card: #f5fcff;
@@ -126,7 +126,7 @@
 
 .spot-home {
   --spot-home-fg: #193d5b;
-  /* Match the centered 1536 × 1024 cover image and the inner edges of its arch. */
+  /* 依橫向背景等比縮放，對齊拱門內緣。 */
   --gallery-image-width: max(100vw, 150dvh);
   --arch-opening-width: calc(var(--gallery-image-width) * .727);
   --arch-left-offset: calc(var(--gallery-image-width) * .0067);
@@ -253,7 +253,7 @@
 
 @media (orientation: portrait) {
   .spot-home {
-    /* The 1024 × 1536 portrait arch is effectively centered. */
+    /* 直向背景的拱門已置中。 */
     --gallery-image-width: max(100vw, calc(100dvh * 2 / 3));
     --arch-opening-width: calc(var(--gallery-image-width) * .94);
     --arch-left-offset: 0px;

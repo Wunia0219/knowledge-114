@@ -15,6 +15,8 @@
   "vars": { "TEACHER_ORIGIN": "https://anitaguild.dev" },
   "r2_buckets": [{ "binding": "MATERIALS", "bucket_name": "anita-learning-materials" }],
   "ratelimits": [
-    { "name": "LOGIN_LIMIT", "namespace_id": "11401", "simple": { "limit": 20, "period": 60 } }
+    { "name": "LOGIN_LIMIT", "namespace_id": "11401", "simple": { "limit": 20, "period": 60 } },
+    { "name": "LIBRARY_LIMIT", "namespace_id": "11402", "simple": { "limit": 300, "period": 60 } },
+    { "name": "WRITE_LIMIT", "namespace_id": "11403", "simple": { "limit": 60, "period": 60 } }
   ]
 }

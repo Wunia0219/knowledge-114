@@ -62,7 +62,7 @@ export function createExhibitDeck(levels: readonly Level[]) {
     const ready = newToMatch.filter(id => !cooling.has(id));
     if (!ready.length) return [oldest(newToMatch, recent)];
 
-    // A long match can borrow from the next cycle while saving unused paintings for later.
+    // 跨輪競賽可以先借下一輪的題，保留尚未抽過的畫。
     const unused = ready.filter(id => !used.includes(id));
     return unused.length ? unused : ready;
   }
@@ -76,7 +76,7 @@ export function createExhibitDeck(levels: readonly Level[]) {
       return pick(candidates(read(), seenInMatch));
     },
 
-    // Record a decoded painting. If another tab changed the eligible set, prepare its replacement first.
+    // 解碼後才記錄。若另一分頁已抽走此題，先換題再記錄。
     async reveal(id: string, seenInMatch: ReadonlySet<string> | undefined, signal: AbortSignal) {
       function record() {
         signal.throwIfAborted();

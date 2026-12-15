@@ -9,14 +9,25 @@ const pages = readdirSync(new URL('./pages/', import.meta.url)).filter(file => f
 export default defineConfig(({ command, mode }) => ({
   base: process.env.VITE_BASE_PATH || '/',
   publicDir: false,
-  // Local art/browser QA files include locked Windows profile databases.
   server: {
     port: 4195,
     strictPort: true,
-    watch: { ignored: ['**/.art-output/**'] },
-    fs: { deny: ['.env', '.env.*', '.dev.vars*', '*.{crt,pem}', '**/.git/**', '**/.netlify/**', '**/.wrangler/**', '**/src/worker/**', '**/scripts/teacher-dev.ts'] },
+    watch: { ignored: ['**/.art-output/**', '**/.codex-attachments/**'] },
+    fs: { deny: ['.env', '.env.*', '.dev.vars*', '*.{crt,pem,key,p12}', '**/.git/**', '**/.netlify/**', '**/.wrangler/**',
+      '**/.art-output/**', '**/.codex-attachments/**', '**/tmp/**', '**/assets/uploads/**', '**/src/worker/**', '**/scripts/teacher-dev.ts'] },
   },
   plugins: [react(), ...(command === 'serve' ? [teacherDev(loadEnv(mode, process.cwd(), 'TEACHER_'))] : []), {
+    name: 'page-script-policy',
+    apply: 'build',
+    transformIndexHtml(_html, { path }) {
+      // Pixi 的 WebGL 著色器需要動態產生函式。限制跟著 HTML，涵蓋短網址和舊入口。
+      const pixi = /^\/pages\/(magic-workshop|side-scroller|detective-golden-owl|spot-the-difference)\.html$/.test(path);
+      return [{ tag: 'meta', injectTo: 'head-prepend', attrs: {
+        'http-equiv': 'Content-Security-Policy',
+        content: `script-src 'self'${pixi ? " 'unsafe-eval'" : ""}; object-src 'none'; base-uri 'none'`,
+      } }];
+    },
+  }, {
     name: 'public-page-urls',
     configureServer(server) {
       const base = server.config.base;

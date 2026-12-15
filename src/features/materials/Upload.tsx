@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { deleteMaterial, errorMessage, formatSize, listManagedMaterials, TeacherSessionExpired, uploadMaterial, type Material } from './api';
 import { useMaterials } from './useMaterials';
+import { materialLimitMessage } from './contract';
 import './materials.css';
 
 interface Result { name: string; state: 'pending' | 'ok' | 'error'; message: string }
@@ -71,7 +72,7 @@ export function Upload({ onExpired }: { onExpired: () => void }) {
     finally { finish(controller); }
   }
   return <div className="materials teacher-materials">
-    <p>上傳後會公開在素材下載。每個檔案上限 4 MB。</p>
+    <p>上傳後會公開在素材下載。{materialLimitMessage}</p>
     <div className="material-field"><label htmlFor="material-files">選擇檔案</label>
       <button className={`material-drop ${dragging ? 'dragging' : ''}`} disabled={busy} onClick={() => input.current?.click()}
         onDragOver={e => { e.preventDefault(); if (!busy) setDragging(true); }} onDragLeave={() => setDragging(false)}

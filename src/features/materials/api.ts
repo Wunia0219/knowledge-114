@@ -1,4 +1,4 @@
-import { maxMaterialBytes, validMaterialName } from './contract';
+import { materialLimitMessage, maxMaterialBytes, validMaterialName } from './contract';
 
 export interface Material { name: string; size: number; version: string }
 export const teacherOrigin = import.meta.env.BASE_URL === '/' ? '' : 'https://anitaguild.dev';
@@ -15,8 +15,8 @@ function check(response: Response, action: string) {
 export const errorMessage = (error: unknown) => error instanceof TypeError ? '無法連線，請稍後再試。' : error instanceof Error ? error.message : '操作失敗，請稍後再試。';
 
 export async function downloadMaterial(file: Material, signal: AbortSignal) {
-  const response = await fetch(downloadURL(file.name), { signal });
-  if (!response.ok) throw new Error(`下載失敗（HTTP ${response.status}）`);
+  const response = await fetch(downloadURL(file.name), { signal, credentials: 'omit' });
+  check(response, '下載失敗');
   const blob = await response.blob();
   signal.throwIfAborted();
 
@@ -89,7 +89,7 @@ export async function listManagedMaterials(signal?: AbortSignal) {
 
 export async function uploadMaterial(file: File, signal: AbortSignal) {
   if (!validMaterialName(file.name)) throw new Error('檔名不合法。');
-  if (file.size > maxMaterialBytes) throw new Error('每個檔案上限為 4 MB。');
+  if (file.size > maxMaterialBytes) throw new Error(materialLimitMessage);
   const content = await fileToBase64(file, signal);
   signal.throwIfAborted();
   const result = await teacherRequest('materials', { method: 'POST', headers: { 'Content-Type': 'application/json' }, signal,

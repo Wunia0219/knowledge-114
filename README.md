@@ -17,9 +17,15 @@
 
 只發布建置後的 `dist`；直接發布原始 HTML／TSX 會造成空白頁。
 
-- 正式站 [anitaguild.dev](https://anitaguild.dev/) 使用 [Cloudflare Workers 設定](wrangler.jsonc)。在根路徑執行 `pnpm build`，以 `pnpm exec wrangler deploy --dry-run` 檢查封裝，取得部署授權後執行 `pnpm exec wrangler deploy`。靜態檔案由 Workers Static Assets 提供，[安全標頭](src/worker/_headers) 隨建置複製到 `dist`。Worker 負責老師 API，針對登入請求依來源 IP 限流。
+- 正式站 [anitaguild.dev](https://anitaguild.dev/) 使用 [Cloudflare Workers 設定](wrangler.jsonc)。在根路徑執行 `pnpm build`，以 `pnpm exec wrangler deploy --dry-run` 檢查封裝，取得部署授權後執行 `pnpm exec wrangler deploy`。
 - GitHub Pages：[workflow](.github/workflows/static.yml) 驗證並發布 `dist`，路徑為 `/knowledge-114/`。
 - 部署後執行 `pnpm smoke:url <網站網址>`。舊班級 RPG／偵探驗證碼服務的 [停用規則](firestore.rules) 須另行發布到原 Firebase 專案。
+
+### 網站防護
+
+- [建置設定](vite.config.ts) 將指令碼政策寫入每個入口，只有使用本地 Pixi 的遊戲允許動態產生函式。Cloudflare 另套用[靜態標頭](src/worker/_headers)，[老師 API](src/worker/teacher.mjs) 自行設定禁止快取、嵌入和內容類型推測的標頭。
+- [限流設定](wrangler.jsonc) 將登入與回呼、公開教材讀取分開依 IP 計數，教材寫入則按已驗證的老師身分計數。超量回傳 HTTP 429。調整時需考慮教室共用網路，計數範圍見 [Cloudflare 說明](https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/)。
+- 本機與正式站共用[教材驗證](src/features/materials/contract.ts)，依實際收到的位元組限制請求，再解析 JSON。公開下載不需登入，請勿上傳學生個資或非公開檔案。
 
 ### 老師工具的 Google 登入
 
@@ -30,7 +36,7 @@
 | 變數 | 用途 |
 | --- | --- |
 | `TEACHER_ORIGIN` | 教學網站的 HTTPS origin。本機預覽為 `http://127.0.0.1:4195`。 |
-| `TEACHER_FIREBASE_PROJECT_ID`、`TEACHER_FIREBASE_API_KEY`、`TEACHER_FIREBASE_APP_ID` | Firebase 網頁應用程式設定中的 `projectId`、`apiKey`、`appId`。 |
+| `TEACHER_FIREBASE_PROJECT_ID`、`TEACHER_FIREBASE_API_KEY` | Firebase 網頁應用程式設定中的 `projectId`、`apiKey`。 |
 | `TEACHER_ADMIN_EMAILS` | 以逗號分隔的管理員 Google 帳號。 |
 | `TEACHER_SESSION_SECRET` | 至少 32 位元組的隨機簽署密鑰。 |
 | `MATERIALS` | 正式站的 R2 桶綁定。教材讀寫使用原有 `catalog.json` 及其 ETag。 |

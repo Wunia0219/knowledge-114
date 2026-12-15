@@ -6,7 +6,7 @@ export async function mountExhibit(
   signal: AbortSignal,
   onReady: (ready: boolean) => void,
 ) {
-  // The same decoded images remain available if the renderer cannot start.
+  // WebGL 不可用時保留已解碼的原圖與合成畫布。
   const pixi: Pixi = await import(/* @vite-ignore */ `${import.meta.env.BASE_URL}assets/vendor/pixi.esm.min.js`);
   signal.throwIfAborted();
 
@@ -35,8 +35,9 @@ export async function mountExhibit(
   }
   const sprites: ReturnType<typeof app.stage.addChild>[] = [];
   function render() {
+    if (signal.aborted || contextLost) return;
     const viewport = host.getBoundingClientRect();
-    if (contextLost || !viewport.width || !viewport.height) return;
+    if (!viewport.width || !viewport.height) return;
     app.renderer.resize(viewport.width, viewport.height);
     paintings.forEach((painting, index) => {
       const box = painting.getBoundingClientRect();

@@ -11,15 +11,13 @@ export function readConfig(get) {
   const secret = get('TEACHER_SESSION_SECRET');
   const projectId = get('TEACHER_FIREBASE_PROJECT_ID');
   const apiKey = get('TEACHER_FIREBASE_API_KEY');
-  const appId = get('TEACHER_FIREBASE_APP_ID');
   const admins = new Set((get('TEACHER_ADMIN_EMAILS') || '').split(',').map(value => value.trim().toLowerCase()).filter(Boolean));
   let url;
   try { url = new URL(address); } catch { return null; }
   const loopback = url.protocol === 'http:' && ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname);
   if ((!loopback && url.protocol !== 'https:') || url.username || url.password || url.pathname !== '/' || url.search || url.hash ||
-      !/^[a-z][a-z0-9-]+[a-z0-9]$/.test(projectId || '') || !apiKey || !appId || !secret || Buffer.byteLength(secret) < 32 || !admins.size) return null;
-  return { origin: url.origin, secure: !loopback, secret, admins,
-    firebase: { projectId, apiKey, appId, authDomain: `${projectId}.firebaseapp.com` } };
+      !/^[a-z][a-z0-9-]+[a-z0-9]$/.test(projectId || '') || !apiKey || !secret || Buffer.byteLength(secret) < 32 || !admins.size) return null;
+  return { origin: url.origin, secure: !loopback, secret, admins, projectId, apiKey };
 }
 
 function sessionCookie(config, value, seconds) {
@@ -30,17 +28,23 @@ function signature(config, value) {
   return createHmac('sha256', config.secret).update(value).digest();
 }
 
-export function verifiedTeacher(request, config) {
-  const cookie = request.headers.get('cookie')?.split(';').map(value => value.trim()).find(value => value.startsWith(`${sessionName}=`));
-  const [payload, signed, extra] = cookie?.slice(sessionName.length + 1).split('.') || [];
-  if (!payload || !signed || extra !== undefined) return null;
+function readSignedCookie(request, config, name, prefix) {
+  const cookies = request.headers.get('cookie')?.split(';').map(value => value.trim()).filter(value => value.startsWith(name + '='));
+  if (cookies?.length !== 1) return null;
+  const [payload, signed, extra] = cookies[0].slice(name.length + 1).split('.');
+  if (!payload || !/^[\w-]{43}$/.test(signed) || extra !== undefined) return null;
   const actual = Buffer.from(signed, 'base64url');
-  const expected = signature(config, payload);
+  const expected = signature(config, prefix + payload);
   if (actual.length !== expected.length || !timingSafeEqual(actual, expected)) return null;
   try {
     const data = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8'));
-    return data.sub && data.projectId === config.firebase.projectId && data.expires > Date.now() && config.admins.has(data.email) ? data : null;
+    return Number.isSafeInteger(data.expires) && data.expires > Date.now() ? data : null;
   } catch { return null; }
+}
+
+export function verifiedTeacher(request, config) {
+  const data = readSignedCookie(request, config, sessionName, '');
+  return data?.sub && data.projectId === config.projectId && config.admins.has(data.email) ? data : null;
 }
 
 export function clearSession(config) {
@@ -54,7 +58,7 @@ export async function firebaseSession(request, config, keys = firebaseKeys) {
 
 export async function sessionForToken(token, config, keys = firebaseKeys) {
   if (!token) return null;
-  const { projectId } = config.firebase;
+  const { projectId } = config;
   try {
     const { payload } = await jwtVerify(token, keys, {
       algorithms: ['RS256'], issuer: `https://securetoken.google.com/${projectId}`, audience: projectId,
@@ -64,7 +68,7 @@ export async function sessionForToken(token, config, keys = firebaseKeys) {
     const email = typeof payload.email === 'string' && payload.email.toLowerCase();
     if (!email || !config.admins.has(email) || payload.email_verified !== true || payload.firebase?.sign_in_provider !== 'google.com' ||
         payload.aud !== projectId || !payload.sub || payload.sub.length > 128 || !Number.isInteger(payload.iat) || payload.iat > now ||
-        !Number.isInteger(payload.auth_time) || payload.auth_time > now) return null;
+        !Number.isInteger(payload.auth_time) || payload.auth_time > payload.iat || now - payload.auth_time >= 300) return null;
     const seconds = Math.min(sessionSeconds, Math.floor(payload.exp - now));
     if (seconds <= 0) return null;
     const data = Buffer.from(JSON.stringify({ email, sub: payload.sub, projectId, expires: (now + seconds) * 1000 })).toString('base64url');
@@ -78,13 +82,13 @@ function flowCookie(config, value, seconds) {
 }
 
 function redirect(location, cookies = []) {
-  const headers = new Headers({ Location: location, 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' });
+  const headers = new Headers({ Location: location });
   for (const cookie of cookies) headers.append('Set-Cookie', cookie);
   return new Response(null, { status: 303, headers });
 }
 
 async function identityRequest(config, action, body, fetcher) {
-  const endpoint = 'https://identitytoolkit.googleapis.com/v1/accounts:' + action + '?key=' + encodeURIComponent(config.firebase.apiKey);
+  const endpoint = 'https://identitytoolkit.googleapis.com/v1/accounts:' + action + '?key=' + encodeURIComponent(config.apiKey);
   const response = await fetcher(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body), signal: AbortSignal.timeout(12000), redirect: 'error' });
   if (!response.ok) {
@@ -112,17 +116,11 @@ export async function finishGoogle(request, config, fetcher, keys) {
   const clear = flowCookie(config, '', 0);
   const failed = reason => redirect('/?teacherError=' + reason + '#teacher-tools', [clear]);
   const url = new URL(request.url);
-  const value = request.headers.get('cookie')?.split(';').map(part => part.trim()).find(part => part.startsWith(flowName + '='))?.slice(flowName.length + 1);
+  const flow = readSignedCookie(request, config, flowName, 'flow:');
   try {
-    const [payload, tag, extra] = (value || '').split('.');
-    if (!payload || !tag || extra !== undefined) return failed('expired');
-    const expected = signature(config, 'flow:' + payload);
-    const actual = Buffer.from(tag || '', 'base64url');
-    if (actual.length !== expected.length || !timingSafeEqual(actual, expected)) return failed('expired');
-    const flow = JSON.parse(Buffer.from(payload, 'base64url').toString());
-    if (flow.expires < Date.now() || flow.state !== url.searchParams.get('state')) return failed('expired');
+    if (!flow || url.searchParams.getAll('state').length !== 1 || flow.state !== url.searchParams.get('state')) return failed('expired');
     if (url.searchParams.get('error') === 'access_denied') return failed('cancelled');
-    if (!url.searchParams.get('code')) return failed('service');
+    if (url.searchParams.has('error') || url.searchParams.getAll('code').length !== 1 || !url.searchParams.get('code')) return failed('service');
     const result = await identityRequest(config, 'signInWithIdp', { sessionId: flow.sessionId,
       requestUri: url.href, returnSecureToken: true }, fetcher);
     const session = await sessionForToken(result.idToken, config, keys);

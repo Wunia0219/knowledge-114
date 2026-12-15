@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties, type MouseEvent, type KeyboardEvent, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent, type KeyboardEvent, type ReactNode } from 'react';
 import { Icon } from '../../components/Icon';
 import type { ExhibitDeck } from './exhibit-deck';
 import { loadMask, matchPoint, type DifferenceMask, type Level, type Match, type Point } from './levels';
@@ -72,7 +72,7 @@ function Painting({ level, side, found, feedback, playable, onGuess }: PaintingP
       y: (event.clientY - box.top) / box.height,
     };
     if (event.detail !== 0) setCursor({ x: unit(point.x), y: unit(point.y) });
-    const tolerance = pointerType.current === 'touch' ? 11 : 6;
+    const tolerance = event.detail !== 0 && pointerType.current === 'touch' ? 11 : 6;
     const radius = Math.max(2, Math.min(30, Math.round(tolerance * level.width / box.width)));
     const stampSize = event.currentTarget.querySelector<HTMLElement>('.spot-match')?.offsetWidth ?? 0;
     const stamp = found.find(hit => Math.hypot((point.x - hit.x) * box.width,
@@ -110,6 +110,14 @@ type ReadyRound = {
   message: string;
 };
 type Round = { phase: 'loading' | 'error' } | ReadyRound;
+
+function updateClock(round: ReadyRound, now: number): ReadyRound {
+  if (round.deadline === null || round.phase !== 'playing') return round;
+  const remaining = secondsLeft(round.deadline, now);
+  if (!remaining) return { ...round, remaining, phase: 'timeout', message: '時間到！' };
+  return remaining === round.remaining ? round : { ...round, remaining };
+}
+
 interface ExhibitBoardProps {
   deck: ExhibitDeck;
   seenInMatch?: ReadonlySet<string>;
@@ -145,7 +153,7 @@ function RoundBoard({ level, deck, seenInMatch, competition, fullscreenControl, 
   const message = 'message' in round ? round.message : '';
   const feedback = 'feedback' in round ? round.feedback : undefined;
   const clock = 'remaining' in round ? round.remaining : COMPETITION_ROUND_MS / 1000;
-  const score = roundScore(found.length, timed ? clock : 0);
+  const score = useMemo(() => roundScore(found.length, timed ? clock : 0), [found.length, timed, clock]);
   const deadline = playable ? round.deadline : null;
   const timeLabel = `${Math.floor(clock / 60)}:${String(clock % 60).padStart(2, '0')}`;
 
@@ -190,12 +198,7 @@ function RoundBoard({ level, deck, seenInMatch, competition, fullscreenControl, 
     if (deadline === null) return;
     function tick() {
       const now = Date.now();
-      setRound(current => {
-        if (current.phase !== 'playing' || current.deadline === null) return current;
-        const remaining = secondsLeft(current.deadline, now);
-        return remaining === 0 ? { ...current, remaining, phase: 'timeout', message: '時間到！' }
-          : remaining === current.remaining ? current : { ...current, remaining };
-      });
+      setRound(current => current.phase === 'playing' ? updateClock(current, now) : current);
     }
     const timer = window.setInterval(tick, 200);
     window.addEventListener('focus', tick);
@@ -204,21 +207,21 @@ function RoundBoard({ level, deck, seenInMatch, competition, fullscreenControl, 
 
   useEffect(() => {
     if (!resolved) return;
-    const result = roundScore(found.length, timed ? clock : 0);
-    const next = window.setTimeout(() => onComplete(result, level.id), timed ? COMPETITION_FEEDBACK_MS : ROUND_FEEDBACK_MS);
+    const next = window.setTimeout(() => onComplete(score, level.id), timed ? COMPETITION_FEEDBACK_MS : ROUND_FEEDBACK_MS);
     return () => window.clearTimeout(next);
-  }, [resolved, onComplete, clock, found.length, level.id, timed]);
+  }, [resolved, onComplete, score, level.id, timed]);
 
   function guess(side: number, point: Point, radius: number, stamp?: Stamp) {
     const mask = maskRef.current;
     if (!mask || round.phase !== 'playing') return;
     const now = Date.now();
-    if (round.deadline !== null && now >= round.deadline) {
-      setRound({ ...round, phase: 'timeout', remaining: 0, message: '時間到！' });
+    const current = updateClock(round, now);
+    if (current.phase === 'timeout') {
+      setRound(current);
       return;
     }
 
-    // Keep media playback in the player's click or keyboard activation.
+    // 在點擊或按鍵事件內播放，保留瀏覽器的使用者互動授權。
     function respond(kind: Feedback['kind']): Feedback {
       if (kind !== 'miss') playSound(kind);
       return { side, point, kind, sequence: (feedback?.sequence ?? 0) + 1 };
@@ -232,20 +235,20 @@ function RoundBoard({ level, deck, seenInMatch, competition, fullscreenControl, 
         return;
       }
       const deadline = round.deadline - MISS_SECONDS * 1000;
-      const remaining = secondsLeft(deadline, now);
-      setRound({ ...round, deadline, remaining, phase: remaining ? 'playing' : 'timeout', feedback: miss,
-        message: remaining ? `這裡一樣，扣 ${MISS_SECONDS} 秒，剩下 ${remaining} 秒。` : '時間到！' });
+      const penalized = updateClock({ ...round, deadline, feedback: miss }, now);
+      setRound(penalized.phase === 'timeout' ? penalized : {
+        ...penalized, message: `這裡一樣，扣 ${MISS_SECONDS} 秒，剩下 ${penalized.remaining} 秒。`,
+      });
       return;
     }
     if (round.found.some(hit => hit.id === match.id)) {
       const found = round.found.map(hit => hit.id === match.id ? { ...hit, repeats: (hit.repeats ?? 0) + 1 } : hit);
-      setRound({ ...round, found, message: '這一處已經找到了。' });
+      setRound({ ...current, found, message: '這一處已經找到了。' });
       return;
     }
     const next = [...round.found, match];
     const cleared = next.length === DIFFERENCES;
-    setRound({ ...round, found: next, phase: cleared ? 'cleared' : 'playing',
-      remaining: round.deadline === null ? 0 : secondsLeft(round.deadline, now),
+    setRound({ ...current, found: next, phase: cleared ? 'cleared' : 'playing',
       feedback: respond(cleared ? 'clear' : 'hit'),
       message: cleared ? '五處都找到了！' : `找到第 ${next.length} 處！` + (timed ? `加 ${HIT_POINTS} 分。` : '') });
   }

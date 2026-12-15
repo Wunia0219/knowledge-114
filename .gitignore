@@ -4,6 +4,8 @@ dist/
 __pycache__/
 *.pyc
 .art-output/
+.codex-attachments/
+tmp/
 .env
 .env.*
 !.env.example

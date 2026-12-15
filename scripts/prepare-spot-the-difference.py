@@ -1,4 +1,5 @@
-"""Pack verified diptychs as lossless base images, transparent changes and hit masks."""
+"""將逐像素驗收的雙圖整理成無損底圖、透明差異層與答案遮罩。"""
+from base64 import b64encode
 from concurrent.futures import ThreadPoolExecutor
 from hashlib import sha256
 from io import BytesIO
@@ -49,7 +50,7 @@ def prepare_level(task):
         with Image.open(RUNTIME / labels) as saved:
             assert saved.tobytes() == mask.tobytes(), file
 
-    # Only transmit changed pixels twice. Binary alpha avoids blending at the edges.
+    # 差異層只保留變動的像素，二值透明度可避免邊緣混色。
     delta = Image.new("RGBA", right.size)
     delta.paste(right, mask=alpha)
     save_lossless(left, base)
@@ -60,14 +61,11 @@ def prepare_level(task):
         restored = Image.alpha_composite(saved.convert("RGBA"), overlay)
         assert restored.convert("RGB").tobytes() == right.tobytes(), file
 
-    digest = sha256()
     files = (base, patch, RUNTIME / labels)
-    for path in files:
-        digest.update(path.read_bytes())
     print(f"Verified {level_id}", flush=True)
     return {"id": level_id, "title": title, "width": width, "height": height,
-            "panels": panels, "mask": labels, "revision": digest.hexdigest()[:12],
-            "bytes": [path.stat().st_size for path in files]}
+            "panels": panels, "mask": labels, "bytes": [path.stat().st_size for path in files],
+            "sha256": [b64encode(sha256(path.read_bytes()).digest()).decode("ascii") for path in files]}
 
 
 def main():

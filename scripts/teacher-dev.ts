@@ -1,10 +1,10 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { Plugin } from 'vite';
 import { S3Client, GetObjectCommand, PutObjectCommand, DeleteObjectCommand } from '@aws-sdk/client-s3';
+import { Readable } from 'node:stream';
 
 type TeacherHandler = (request: Request, env: (name: string) => unknown) => Promise<Response>;
 const handlerUrl = new URL('../src/worker/teacher.mjs', import.meta.url).href;
-const maxRequestBytes = 6 * 1024 * 1024;
 
 // Keep the existing optional S3 credentials local to Vite. Production uses an R2 binding.
 function localBucket(raw: string | undefined, signal: AbortSignal) {
@@ -51,25 +51,15 @@ async function forward(req: IncomingMessage, res: ServerResponse, get: (name: st
   const signal = new AbortController();
   res.once('close', () => signal.abort());
 
-  const chunks: Buffer[] = [];
-  if (method !== 'GET' && method !== 'HEAD') {
-    let length = 0;
-    for await (const chunk of req.iterator({ destroyOnReturn: false })) {
-      length += chunk.length;
-      if (length > maxRequestBytes) {
-        req.resume();
-        res.writeHead(413, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
-        res.end(JSON.stringify({ message: '每個檔案上限為 4 MB。' }));
-        return;
-      }
-      chunks.push(chunk);
-    }
-  }
+  // 與正式 Worker 共用驗證與串流上限。中途拒收時仍須送出 HTTP 回應。
+  const body = method === 'GET' || method === 'HEAD' ? undefined
+    : Readable.toWeb(Readable.from(req.iterator({ destroyOnReturn: false }), { objectMode: false }));
   const { handleTeacher } = await import(handlerUrl) as { handleTeacher: TeacherHandler };
   const url = new URL(req.url || '/', `http://${req.headers.host || 'localhost'}`);
-  const response = await handleTeacher(new Request(url, {
-    method, headers, signal: signal.signal, body: chunks.length ? new Uint8Array(Buffer.concat(chunks)) : undefined,
-  }), name => name === 'MATERIALS' ? localBucket(get('TEACHER_R2_STORAGE'), signal.signal) : get(name));
+  const init = { method, headers, signal: signal.signal, body: body as ReadableStream<Uint8Array> | undefined, duplex: 'half' };
+  const response = await handleTeacher(new Request(url, init),
+    name => name === 'MATERIALS' ? localBucket(get('TEACHER_R2_STORAGE'), signal.signal) : get(name));
+  req.resume();
   res.statusCode = response.status;
   for (const [name, value] of response.headers) if (name !== 'set-cookie') res.setHeader(name, value);
   const cookies = response.headers.getSetCookie();

@@ -8,11 +8,6 @@
         1536,
         1024
       ],
-      "runtime": "../../../assets/images/spot-the-difference/gallery-entrance-v1.webp",
-      "runtimeSize": [
-        1536,
-        1024
-      ],
       "anchor": "約 54% / 60%，置中構圖裁切",
       "prompt": "Produce one production-ready 3:2 landscape game landing scene, approximately 1536×1024, entirely filled with an interior illustration. Cohesive children's museum after-hours visual direction. Hand-painted gouache and pastel on lightly textured paper, with subtle dry brushwork, elegant shapes with rounded corners, blue-slate trim #375a71, deep indigo #172a43, pale powder sky blue #a7c6d8, buttery ivory #fff2d6, touches of muted champagne brass. Warm lamps carved out against cool twilight; quiet, playful and welcoming, editorial quality. No text, no logo, no illegible lettering or symbols, no watermarks. This is original environment art for an independent spot-the-difference game using painterly portrait puzzles. Show the foyer of a small nighttime art museum from eye level: a generous round arch at center-right opening onto a bright backlit hall with a single unobtrusive gilded picture frame and a warm lamp; blue-gray architecture, one curved arch of tall windows on the right showing evening sky, quiet terracotta planter with broad leaves to the left, curved architectural moldings, ivory terrazzo. In the foreground toward the lower left, an original blue visitor guide lies on a low cream display plinth alongside a simple brass magnifying glass, an object that invites careful observation. Strong near/middle/far layering, thoughtful composition, a little charm, sophisticated children's book art, no human figures, no mascot. Art purpose: interactive game home art beside live typeset title and button. Visitor's eye should go to the round arch and the warm light. Keep the important doorway, glow, magnifying glass and plinth inside a 7% safe margin on every side, no important detail touching edges. Composition still reads at a centered 4:3 crop; extra room on left and right. Do not create UI controls, text, snowy stars indoors, or mock device borders. Museum at evening, enough brightness to see the pencil and gouache brushwork. One cohesive picture, no collage.",
       "status": "前版首頁美術；已結束使用"
@@ -21,11 +16,6 @@
       "id": "exhibition-wall",
       "source": "art/exhibition-wall-v1.png",
       "size": [
-        1536,
-        1024
-      ],
-      "runtime": "../../../assets/images/spot-the-difference/exhibition-wall-v1.webp",
-      "runtimeSize": [
         1536,
         1024
       ],
@@ -39,11 +29,6 @@
       "size": [
         1254,
         1254
-      ],
-      "runtime": "../../../assets/images/spot-the-difference/observatory-magnifier-v1.webp",
-      "runtimeSize": [
-        256,
-        256
       ],
       "anchor": "128 / 128，四邊至少 24 px 透明",
       "prompt": "Produce a single 1024×1024 square transparent-background game art cutout. Cohesive children's museum after-hours visual direction. Hand-painted gouache and pastel on lightly textured paper, with subtle dry brushwork, elegant shapes with rounded corners, blue-slate trim #375a71, deep indigo #172a43, pale powder sky blue #a7c6d8, buttery ivory #fff2d6, touches of muted champagne brass. Warm lamps carved out against cool twilight; quiet, playful and welcoming, editorial quality. No text, no logo, no illegible lettering or symbols, no watermarks. This is original environment art for an independent spot-the-difference game using painterly portrait puzzles. One complete top-down museum visitor magnifying glass, diagonal with circular lens at the upper left and stubby dusty-blue enamel handle down toward lower right, antique champagne brass rim with soft glints. Slight blue tint to the lens with a simple painted reflection. Soft elegant gouache illustration, clean silhouette, no hard outside drop shadow, no background, preserve genuine alpha, centered overall object with at least 20% transparent padding on ALL sides; full rim and handle visible. No hands, no letters, no stars or particles floating outside the silhouette. This is a decorative tool illustration that can appear near the exhibition guide and the help panel.",
@@ -99,11 +84,6 @@
         2172,
         724
       ],
-      "runtime": "../../../assets/images/spot-the-difference/game-title-v2.webp",
-      "runtimeSize": [
-        1360,
-        288
-      ],
       "anchor": "中心 (680, 144)，保留四邊各至少 24 px 透明；依 alpha 邊界裁切多餘空白後等比縮放",
       "status": "前版首頁六字標題；已結束使用",
       "prompt": "One isolated display wordmark, the exact Traditional Chinese game title \"大耳狗來找碴\" in ONE line, no other writing. Verify EACH glyph: 大 耳 狗 來 找 碴. 碴 must be exactly 石 on the left and 查 on the right (木 above 日 above 一), 來 is traditional. The style is refined playful display lettering for a contemporary family art exhibition: hand-drawn round-corner letterforms with confident broad strokes and open counters, slightly lively but baseline held, subtle brush texture. NOT childish, no extraordinary chunky bubbles, no candy colors, no stars, no kawaii/toddler style, no mascots or icons. Main letter fill is one calm saturated ink blue (#214f78) with small apricot fill accent on final character if desired. Warm ivory thin exterior keyline to separate from light blue background; elegant design, avoid large or thick white outline, avoid 3D effects and gradients. Preserve highly legible Chinese glyph construction at phone size. Very wide art around centered position spanning 80% of a single 1536×1024 landscape transparent PNG, ample actual transparent alpha margins on all edges. Give each glyph a little breathing room. No cast shadows outside the graphic."
@@ -114,11 +94,6 @@
       "size": [
         1254,
         1254
-      ],
-      "runtime": "../../../assets/images/spot-the-difference/cinnamoroll-title-mascot-v1.webp",
-      "runtimeSize": [
-        824,
-        520
       ],
       "anchor": "中心 (412, 260)，依 alpha 邊界裁去外圍空白後等比縮放，四邊至少 24 px 透明留白",
       "status": "前版首頁角色圖；已結束使用",
