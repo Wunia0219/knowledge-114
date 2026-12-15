@@ -14,10 +14,33 @@ const names = {
   TEACHER_ADMIN_EMAILS: `${admin},${second}`,
 };
 const get = name => names[name];
-const future = import('../netlify/functions/teacher.mjs');
+const future = import('../src/worker/teacher.mjs');
 const target = action => `${origin}/api/teacher/${action}`;
 const upstreamNever = () => assert.fail('The request must not reach upstream services');
 const cookieValue = (response, key) => response.headers.getSetCookie().find(cookie => cookie.startsWith(`${key}=`))?.split(';')[0];
+test('Worker 只限制登入嘗試，教材與靜態頁面仍可讀取', async () => {
+  const { default: worker } = await future;
+  const env = {
+    ...names,
+    LOGIN_LIMIT: { limit: async ({ key }) => {
+      assert.equal(key, '192.0.2.1');
+      return { success: false };
+    } },
+    MATERIALS: { get: async () => null },
+    ASSETS: { fetch: async () => new Response('static') },
+  };
+  const headers = { Origin: origin, 'CF-Connecting-IP': '192.0.2.1' };
+  for (const action of ['start', 'login/']) {
+    const blocked = await worker.fetch(new Request(target(action), { method: 'POST', headers }), env);
+    assert.equal(blocked.status, 429);
+    assert.ok(blocked.headers.has('Retry-After'));
+  }
+  const library = await worker.fetch(new Request(target('library'), { headers }), env);
+  assert.deepEqual(await library.json(), []);
+  assert.equal((await worker.fetch(new Request(target('materials'), { headers }), env)).status, 401);
+  assert.equal(await (await worker.fetch(new Request(origin + '/owl/'), env)).text(), 'static');
+});
+
 const jwtFixture = import('jose').then(async jose => {
   const { privateKey, publicKey } = await jose.generateKeyPair('RS256', { extractable: true });
   const jwk = await jose.exportJWK(publicKey);
@@ -111,28 +134,31 @@ test('R2 教材可公開下載，管理操作核對版本並條件更新目錄',
   const { session } = await login(admin, true);
   const objects = new Map();
   let rev = 0;
-  const store = { bucket: 'test', async send(command) {
-    const { Key, Body, IfMatch, IfNoneMatch } = command.input;
-    const old = objects.get(Key);
-    switch (command.constructor.name) {
-      case 'GetObjectCommand':
-        if (!old) throw Object.assign(new Error(), { name: 'NoSuchKey' });
-        return { ETag: old.tag, Body: { transformToString: () => old.body.toString(), transformToWebStream: () => new Response(old.body).body } };
-      case 'PutObjectCommand':
-        if (IfMatch && IfMatch !== old?.tag || IfNoneMatch && old) throw Object.assign(new Error(), { $metadata: { httpStatusCode: 412 } });
-        objects.set(Key, { body: Body, tag: String(++rev) });
-        return {};
-      case 'DeleteObjectCommand': objects.delete(Key); return {};
-      default: assert.fail('unknown command');
-    }
-  }};
-  const call = (action, options) => handleTeacher(new Request(target(action), options), get, upstreamNever, undefined, () => store);
+  const store = {
+    async get(key) {
+      const old = objects.get(key);
+      return old ? { httpEtag: old.tag, json: () => JSON.parse(old.body), body: new Response(old.body).body } : null;
+    },
+    async put(key, body, { onlyIf }) {
+      const old = objects.get(key);
+      if (old ? onlyIf.get('If-Match') !== old.tag : onlyIf.get('If-None-Match') !== '*') return null;
+      objects.set(key, { body, tag: '"' + ++rev + '"' });
+      return {};
+    },
+    async delete(key) { objects.delete(key); },
+  };
+  const call = (action, options) => handleTeacher(new Request(target(action), options), key => key === 'MATERIALS' ? store : get(key), upstreamNever);
   const write = (method, body) => call('materials', { method, headers: { Origin: origin, Cookie: session, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
   const name = '教材 #1.sb3';
   assert.deepEqual(await (await call('library')).json(), []);
   assert.equal((await write('POST', { name: '../index.html', content: 'YQ==' })).status, 400);
   assert.equal((await write('POST', { name, content: 'AP8=' })).status, 200);
   const [first] = await (await call('library')).json();
+  const stale = store.put;
+  store.put = (key, ...args) => key === 'catalog.json' ? null : stale(key, ...args);
+  assert.equal((await write('POST', { name, content: 'YQ==' })).status, 409);
+  assert.equal(objects.size, 2);
+  store.put = stale;
   const download = () => call('library?name=' + encodeURIComponent(name));
   const result = await download();
   assert.deepEqual([...new Uint8Array(await result.arrayBuffer())], [0,255]);

@@ -1,10 +1,9 @@
-import { clearSession, firebaseSession, finishGoogle, readConfig, startGoogle, verifiedTeacher } from '../teacher/firebase-auth.mjs';
-import { connectMaterials, handleMaterials, json } from '../teacher/materials.mjs';
+import { clearSession, firebaseSession, finishGoogle, readConfig, startGoogle, verifiedTeacher } from './firebase-auth.mjs';
+import { handleMaterials, json } from './materials.mjs';
 
-export const config = { path: '/api/teacher/:action' };
 const methods = { library: ['GET'], start: ['POST'], callback: ['GET'], login: ['POST'], session: ['GET'], logout: ['POST'], materials: ['GET', 'POST', 'DELETE'] };
 
-export async function handleTeacher(request, get, fetcher = fetch, firebaseKeys, connect = connectMaterials) {
+export async function handleTeacher(request, get, fetcher = fetch, firebaseKeys) {
   const url = new URL(request.url);
   const action = url.pathname.match(/^\/api\/teacher\/(\w+)\/?$/)?.[1];
   const allowed = Object.hasOwn(methods, action) && methods[action];
@@ -13,7 +12,7 @@ export async function handleTeacher(request, get, fetcher = fetch, firebaseKeys,
 
   async function materials(publicRead = false) {
     try {
-      return await handleMaterials(request, connect(get), publicRead);
+      return await handleMaterials(request, get('MATERIALS'), publicRead);
     } catch {
       return json({ message: '素材服務暫時無法連線，請稍後再試。' }, 502);
     }
@@ -42,4 +41,17 @@ export async function handleTeacher(request, get, fetcher = fetch, firebaseKeys,
   return materials();
 }
 
-export default request => handleTeacher(request, name => globalThis.Netlify?.env.get(name) ?? process.env[name]);
+export default {
+  async fetch(request, env) {
+    const { pathname } = new URL(request.url);
+    if (!pathname.startsWith('/api/teacher/')) return env.ASSETS.fetch(request);
+
+    if (request.method === 'POST' && /^\/api\/teacher\/(start|login)\/?$/.test(pathname)) {
+      const ip = request.headers.get('CF-Connecting-IP');
+      if (ip && !(await env.LOGIN_LIMIT.limit({ key: ip })).success) {
+        return json({ message: '登入次數過多，請稍後再試。' }, 429, { 'Retry-After': '60' });
+      }
+    }
+    return handleTeacher(request, name => env[name]);
+  },
+};

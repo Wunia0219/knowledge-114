@@ -17,25 +17,26 @@
 
 只發布建置後的 `dist`；直接發布原始 HTML／TSX 會造成空白頁。
 
-- Netlify：[netlify.toml](netlify.toml) 指定 `pnpm build`、`dist`、根路徑 `/`。
+- 正式站 [anitaguild.dev](https://anitaguild.dev/) 使用 [Cloudflare Workers 設定](wrangler.jsonc)。在根路徑執行 `pnpm build`，以 `pnpm exec wrangler deploy --dry-run` 檢查封裝，取得部署授權後執行 `pnpm exec wrangler deploy`。靜態檔案由 Workers Static Assets 提供，[安全標頭](src/worker/_headers) 隨建置複製到 `dist`。Worker 負責老師 API，針對登入請求依來源 IP 限流。
 - GitHub Pages：[workflow](.github/workflows/static.yml) 驗證並發布 `dist`，路徑為 `/knowledge-114/`。
 - 部署後執行 `pnpm smoke:url <網站網址>`。舊班級 RPG／偵探驗證碼服務的 [停用規則](firestore.rules) 須另行發布到原 Firebase 專案。
 
 ### 老師工具的 Google 登入
 
-老師工具在同一分頁開啟 Google 登入。返回網站時，[老師 API](netlify/functions/teacher.mjs) 向 Firebase 兌換授權碼，驗證身分與管理員名單後回到布告欄。請在 Firebase Authentication 啟用 Google 並加入教學站網域，在該專案的 Google 網頁 OAuth 用戶端加入完整的授權重新導向 URI `TEACHER_ORIGIN/api/teacher/callback`。本機使用 `http://127.0.0.1:4195/api/teacher/callback`。[Firebase 登入授權 URI](https://cloud.google.com/identity-platform/docs/reference/rest/v1/accounts/createAuthUri)
+老師工具在同一分頁開啟 Google 登入。返回網站時，[老師 API](src/worker/teacher.mjs) 向 Firebase 兌換授權碼，驗證身分與管理員名單後回到布告欄。請在 Firebase Authentication 啟用 Google 並加入教學站網域，在該專案的 Google 網頁 OAuth 用戶端加入完整的授權重新導向 URI `https://anitaguild.dev/api/teacher/callback`。本機使用 `http://127.0.0.1:4195/api/teacher/callback`。[Firebase 登入授權 URI](https://cloud.google.com/identity-platform/docs/reference/rest/v1/accounts/createAuthUri)
 
-正式站將下列值放入 Netlify Functions 的執行環境。本機開發可在 Git 忽略的 `.env` 設定，執行 `pnpm dev --port 4195 --strictPort`。
+正式站的來源網址和私有 R2 綁定由 Wrangler 設定。首次部署以 `--secrets-file` 匯入 Firebase 設定、管理員名單與獨立的簽署密鑰，後續部署沿用 Worker Secrets。本機開發可在 Git 忽略的 `.env` 設定，執行 `pnpm dev --port 4195 --strictPort`。
 
 | 變數 | 用途 |
 | --- | --- |
-| `TEACHER_ORIGIN` | Netlify 教學網站的 HTTPS origin。本機預覽為 `http://127.0.0.1:4195`。 |
+| `TEACHER_ORIGIN` | 教學網站的 HTTPS origin。本機預覽為 `http://127.0.0.1:4195`。 |
 | `TEACHER_FIREBASE_PROJECT_ID`、`TEACHER_FIREBASE_API_KEY`、`TEACHER_FIREBASE_APP_ID` | Firebase 網頁應用程式設定中的 `projectId`、`apiKey`、`appId`。 |
 | `TEACHER_ADMIN_EMAILS` | 以逗號分隔的管理員 Google 帳號。 |
 | `TEACHER_SESSION_SECRET` | 至少 32 位元組的隨機簽署密鑰。 |
-| `TEACHER_R2_STORAGE` | 伺服器專用 JSON，包含 `account`（Cloudflare 帳戶 ID）、`bucket`、`accessKeyId`、`secretAccessKey`。金鑰只授權教材桶的物件讀寫。 |
+| `MATERIALS` | 正式站的 R2 桶綁定。教材讀寫使用原有 `catalog.json` 及其 ETag。 |
+| `TEACHER_R2_STORAGE` | 僅 Vite 本機連接教材桶時使用的 JSON，包含 `account`、`bucket`、`accessKeyId`、`secretAccessKey`。金鑰只授權教材桶的物件讀寫。 |
 
-GitHub Pages 的公開教學內容可獨立部署。設定 GitHub Actions 的儲存庫變數 `TEACHER_PORTAL_URL` 為 Netlify 教學網站的 HTTPS origin，GitHub Pages 上的老師工具登入便會前往同一個登入服務。檔案上限由[素材契約](src/features/materials/contract.ts)設定，以符合 [Netlify Functions 請求大小限制](https://docs.netlify.com/build/functions/configuration/)。
+GitHub Pages 的公開教學內容可獨立部署，教材下載與老師登入使用[正式站來源](src/features/materials/api.ts)。檔案上限由[素材契約](src/features/materials/contract.ts)設定。
 
 ## 文件
 

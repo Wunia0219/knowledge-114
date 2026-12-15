@@ -1,8 +1,8 @@
 import { maxMaterialBytes, validMaterialName } from './contract';
 
 export interface Material { name: string; size: number; version: string }
-const libraryOrigin = import.meta.env.BASE_URL === '/' ? '' : (import.meta.env.VITE_TEACHER_PORTAL_URL || 'https://anita-learning-guild.netlify.app');
-const library = libraryOrigin.replace(/\/$/, '') + '/api/teacher/library';
+export const teacherOrigin = import.meta.env.BASE_URL === '/' ? '' : 'https://anitaguild.dev';
+const library = teacherOrigin + '/api/teacher/library';
 export const downloadURL = (name: string) => library + '?name=' + encodeURIComponent(name);
 export const formatSize = (bytes: number) => bytes < 1024 ? `${bytes} B` : bytes < 1024 ** 2 ? `${(bytes / 1024).toFixed(1)} KB` : `${(bytes / 1024 ** 2).toFixed(1)} MB`;
 export const fileFormat = (name: string) => name.match(/\.([a-z0-9]+)$/i)?.[1]?.toUpperCase();

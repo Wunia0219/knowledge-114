@@ -1,5 +1,7 @@
 allowBuilds:
-  esbuild: set this to true or false
-  workerd: set this to true or false
+  esbuild: true
+  workerd: true
+supportedArchitectures:
+  cpu: [current, x64]
 overrides:
   rolldown: '1.2.19'

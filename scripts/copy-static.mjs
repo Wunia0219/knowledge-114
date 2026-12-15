@@ -5,6 +5,9 @@ import { fileURLToPath } from 'node:url';
 import { pageRoutes } from '../src/page-routes.ts';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
+if (!process.env.VITE_BASE_PATH || process.env.VITE_BASE_PATH === '/') {
+  await copyFile(new URL('../src/worker/_headers', import.meta.url), new URL('../dist/_headers', import.meta.url));
+}
 function publish(source) {
   const path = relative(root, source).split(sep).join('/');
   if (path === 'assets/uploads') return false;

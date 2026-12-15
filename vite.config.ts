@@ -12,7 +12,7 @@ export default defineConfig(({ command, mode }) => ({
   // Local art/browser QA files include locked Windows profile databases.
   server: {
     watch: { ignored: ['**/.art-output/**'] },
-    fs: { deny: ['.env', '.env.*', '*.{crt,pem}', '**/.git/**', '**/.netlify/**', '**/netlify/**', '**/scripts/teacher-dev.ts'] },
+    fs: { deny: ['.env', '.env.*', '.dev.vars*', '*.{crt,pem}', '**/.git/**', '**/.netlify/**', '**/.wrangler/**', '**/src/worker/**', '**/scripts/teacher-dev.ts'] },
   },
   plugins: [react(), ...(command === 'serve' ? [teacherDev(loadEnv(mode, process.cwd(), 'TEACHER_'))] : []), {
     name: 'public-page-urls',

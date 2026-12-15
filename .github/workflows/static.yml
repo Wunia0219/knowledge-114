@@ -36,7 +36,6 @@ jobs:
       - name: Build and verify React output
         env:
           VITE_BASE_PATH: /${{ github.event.repository.name }}/
-          VITE_TEACHER_PORTAL_URL: ${{ vars.TEACHER_PORTAL_URL }}
         run: pnpm build
       - name: Upload artifact
         if: github.event_name != 'pull_request'

@@ -8,3 +8,6 @@ __pycache__/
 .env.*
 !.env.example
 .netlify/
+.wrangler/
+.dev.vars
+.dev.vars.*

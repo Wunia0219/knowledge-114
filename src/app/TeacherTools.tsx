@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
-import { errorMessage, teacherApi, teacherRequest } from '../features/materials/api';
+import { errorMessage, teacherApi, teacherOrigin, teacherRequest } from '../features/materials/api';
 import { Upload } from '../features/materials/Upload';
 import { NoticeInk } from './NoticeInk';
 import { ShelfHeader } from './ShelfHeader';
@@ -13,16 +13,8 @@ const loginErrors: Record<string, string> = {
   denied: '這個帳號未通過老師工具的管理員驗證。',
 };
 
-function staticLoginUrl() {
-  if (import.meta.env.BASE_URL === '/') return null;
-  try {
-    const url = new URL(import.meta.env.VITE_TEACHER_PORTAL_URL || '');
-    return url.protocol === 'https:' ? `${url.origin}/#teacher-tools` : null;
-  } catch { return null; }
-}
-
 export default function TeacherTools() {
-  const externalLogin = staticLoginUrl();
+  const externalLogin = teacherOrigin && teacherOrigin + '/#teacher-tools';
   const [session, setSession] = useState<'loading' | 'signed-out' | 'signed-in' | 'unavailable'>(externalLogin ? 'signed-out' : 'loading');
   const [upload, setUpload] = useState(false);
   const [exiting, setExiting] = useState(false);
