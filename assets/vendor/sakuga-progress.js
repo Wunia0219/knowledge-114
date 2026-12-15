@@ -24,6 +24,7 @@ class SakugaProgress extends fx.Base {
     .pct { display: table; margin: 64px auto 0; padding: 3px 13px 4px; border: 2.5px solid var(--sk-ink); background: var(--sk-card); box-shadow: 5px 5px 0 var(--sk-fill); transform: skewX(-12deg); font: italic 900 21px/1.1 "Marker Felt", "Chalkboard SE", "Comic Sans MS", -apple-system, "Segoe UI", sans-serif; letter-spacing: -.01em; white-space: nowrap; will-change: transform; }`;
   get value() { return this.goal; }
   get done() { return !!this.doneAt; }
+  get checkAtEnd() { return this.getAttribute('check-placement') === 'end'; }
   attributeChangedCallback(name, _, v) { if (!this.box) return; if (name === 'value') this.set(v === null ? 0 : +v); else this.box.setAttribute('aria-label', v || 'Loading'); }
   render() { return `<div class="prog" role="progressbar" part="progress" aria-label="${esc(this.getAttribute('label') || 'Loading')}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="bar" part="bar"><i></i></div><span class="pct" part="label">0%</span></div>`; }
   // progress from 0 to 1. The bar eases toward it, so a jump still gets ridden. instant goes straight there.
@@ -60,11 +61,54 @@ class SakugaProgress extends fx.Base {
     this.size.to = done || p < 0.015 ? 0 : 10 + 25 * Math.sqrt(p); this.lag.to = this.spd; const S = Math.max(0, this.size.step(dt)), drag = this.lag.step(dt);   // the cloud
     if (S > 0.6) blob(this.lobes.map((l) => { const boil = 1 + 0.16 * Math.sin(tt * l.w + l.ph), roll = 0.82 + 0.22 * Math.sin(tt * 2.6 - l.i * 0.9);   // lobes swell in turn, so it reads as rolling forward
       return [lead + 3 + (l.x + Math.cos(tt * l.w * 0.7 + l.ph) * 0.1 - drag * 1.6 * Math.max(0, -l.y) * 0.5) * S, cy - 3 + (l.y + Math.sin(tt * l.w * 0.7 + l.ph) * 0.1) * S, l.r * S * boil * roll]; }), 1.6, true, { lx: 1, arcs: true, deep: 1.7 });
-    this.ck.to = done ? 1 : 0; const c = Math.max(0, this.ck.step(dt));   // the check
-    if (c > 0.02) { const x = b.x + 4, y = cy - b.h / 2 - 56; g.save(); g.translate(x, y); g.rotate((1 - c) * -0.5); g.scale(c, c);
-      g.save(); g.strokeStyle = P.accent; g.lineWidth = 9; g.lineJoin = 'miter'; g.lineCap = 'butt'; g.beginPath(); g.moveTo(-28, 2); g.lineTo(-8, 22); g.lineTo(30, -26); g.stroke();
-      g.lineCap = 'round'; g.lineWidth = 4; g.beginPath(); for (const [a, d] of [[-2.6, 58], [-2.95, 60], [-0.35, 56], [-0.1, 60]]) { g.moveTo(Math.cos(a) * d, Math.sin(a) * d * 0.7); g.lineTo(Math.cos(a) * (d + 13), Math.sin(a) * (d + 13) * 0.7); } g.stroke(); g.restore();
-      const s = 15 * (0.9 + 0.1 * Math.sin(tt * 5)), q = s * 0.14, sp = new Path2D(); g.translate(74, 28); sp.moveTo(0, -s); sp.quadraticCurveTo(q, -q, s * 0.75, 0); sp.quadraticCurveTo(q, q, 0, s); sp.quadraticCurveTo(-q, q, -s * 0.75, 0); sp.quadraticCurveTo(-q, -q, 0, -s); g.fillStyle = P.fill; g.fill(sp); g.strokeStyle = P.ink; g.lineWidth = 2.4; g.stroke(sp); g.restore(); }
+    this.ck.to = done ? 1 : 0;
+    const check = Math.max(0, this.ck.step(dt));
+    if (check <= 0.02) return;
+
+    // The gallery reserves the space above the bar for its loading caption.
+    const atEnd = this.checkAtEnd;
+    const scale = atEnd ? check * 0.55 : check;
+    g.save();
+    g.translate(atEnd ? R + 24 : b.x + 4, atEnd ? cy : cy - b.h / 2 - 56);
+    g.rotate((1 - check) * -0.5);
+    g.scale(scale, scale);
+    g.lineJoin = 'miter';
+    g.lineCap = 'butt';
+    g.beginPath();
+    g.moveTo(-28, 2);
+    g.lineTo(-8, 22);
+    g.lineTo(30, -26);
+    if (atEnd) {
+      g.strokeStyle = P.ink;
+      g.lineWidth = 14;
+      g.stroke();
+    }
+    g.strokeStyle = P.accent;
+    g.lineWidth = 9;
+    g.stroke();
+    if (!atEnd) {
+      g.lineCap = 'round';
+      g.lineWidth = 4;
+      g.beginPath();
+      for (const [a, d] of [[-2.6, 58], [-2.95, 60], [-0.35, 56], [-0.1, 60]]) {
+        g.moveTo(Math.cos(a) * d, Math.sin(a) * d * 0.7);
+        g.lineTo(Math.cos(a) * (d + 13), Math.sin(a) * (d + 13) * 0.7);
+      }
+      g.stroke();
+      const s = 15 * (0.9 + 0.1 * Math.sin(tt * 5)), q = s * 0.14, sp = new Path2D();
+      g.translate(74, 28);
+      sp.moveTo(0, -s);
+      sp.quadraticCurveTo(q, -q, s * 0.75, 0);
+      sp.quadraticCurveTo(q, q, 0, s);
+      sp.quadraticCurveTo(-q, q, -s * 0.75, 0);
+      sp.quadraticCurveTo(-q, -q, 0, -s);
+      g.fillStyle = P.fill;
+      g.fill(sp);
+      g.strokeStyle = P.ink;
+      g.lineWidth = 2.4;
+      g.stroke(sp);
+    }
+    g.restore();
   }
   frame(dt) {
     this.t += dt; const r = this.box.getBoundingClientRect(); this.vis = r.bottom > -80 && r.top < innerHeight + 80;
@@ -83,9 +127,25 @@ class SakugaProgress extends fx.Base {
     }
     if (!this.doneAt && p >= 1) {   // the end: a burst behind the bar, ドン!, clouds all round
       this.doneAt = this.t; const R = b.x + b.w / 2;
-      if (this.vis) { burst(R - 74, b.y, { r: 92, spikes: 15, life: 0.5, layer: this.back }); burst(R - 60, b.y, { r: 40, life: 0.3 }); shards(R - 60, b.y, { n: 11, speed: 270, size: 7, life: 0.9, arc: 6.28 });
-        for (let i = 0; i < 7; i++) { const a = i / 7 * 6.28 + rnd(0.5); puff(R - 70 + Math.cos(a) * 70, b.y + Math.sin(a) * 34, { size: rnd(8, 13), n: 4, vx: Math.cos(a) * 46, vy: Math.sin(a) * 30 - 8, life: rnd(0.6, 1) }); }
-        sfx('don', b.x - 26, top - 62, { size: 170, rot: -0.12, life: 1.05 }); }
+      if (this.vis) {
+        burst(R - 74, b.y, { r: 92, spikes: 15, life: 0.5, layer: this.back });
+        burst(R - 60, b.y, { r: 40, life: 0.3 });
+        shards(R - 60, b.y, { n: 11, speed: 270, size: 7, life: 0.9, arc: 6.28 });
+        // Give the caption and the trailing check clearance during the burst.
+        const atEnd = this.checkAtEnd;
+        const cloudX = R - (atEnd ? 104 : 70);
+        const cloudY = b.y + (atEnd ? 22 : 0);
+        const cloudWidth = atEnd ? 40 : 70;
+        const cloudHeight = atEnd ? 21 : 34;
+        for (let i = 0; i < 7; i++) {
+          const a = i / 7 * 6.28 + rnd(0.5);
+          const x = Math.cos(a), y = Math.sin(a);
+          puff(cloudX + x * cloudWidth, cloudY + y * cloudHeight, {
+            size: rnd(8, 13), n: 4, vx: x * 46, vy: y * 30 - 8, life: rnd(0.6, 1),
+          });
+        }
+        sfx('don', b.x - 26, top - 62, { size: 170, rot: -0.12, life: 1.05 });
+      }
       this.tag.x = 1.5; this.emit('sakuga:done');
     } else if (demo && this.doneAt && this.t - this.doneAt > 3.6) this.reset();
     const n = this.doneAt ? 100 : Math.floor(p * 100), key = this.doneAt ? (this.getAttribute('done-label') || 'Complete ✓') : n + '%';

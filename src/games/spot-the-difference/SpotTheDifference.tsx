@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { gamesShelfHref } from '../../components/GameReturnLink';
 import { Icon } from '../../components/Icon';
 import { Competition, CompetitionSetup, type CompetitionPlan } from './Competition';
@@ -8,10 +8,6 @@ import { shuffleDeck } from './rules';
 import { createSoundEffects, type SoundCue } from './sound-effects';
 import './home.css';
 
-const backgrounds = {
-  '--spot-home-landscape': `url("${art}playful-gallery-v3.webp")`,
-  '--spot-home-portrait': `url("${art}playful-gallery-portrait-v2.webp")`,
-} as CSSProperties;
 const musicSrc = `${import.meta.env.BASE_URL}assets/audio/spot-the-difference/joyride.mp3`;
 const musicVolume = .20;
 const musicDuringClear = .155;
@@ -173,7 +169,7 @@ export function SpotTheDifference({ levels }: { levels: Level[] }) {
     <audio ref={track} src={musicSrc} loop preload="metadata" hidden />
     <div ref={effectsHost} hidden />
     <div className="spot-game-shell" ref={shell} data-expanded={fullscreenMode === 'expanded' || undefined}>
-      {screen.kind === 'home' && <main className="spot-home" aria-labelledby="spot-title" style={backgrounds}>
+      {screen.kind === 'home' && <main className="spot-home" aria-labelledby="spot-title">
         <a className="spot-paper-button spot-home-back" href={gamesShelfHref} aria-label="返回遊戲選單">
           <Icon name="back" />
           <span>返回</span>

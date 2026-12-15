@@ -19,40 +19,112 @@
   }
 }
 
+.spot-home, .spot-loading {
+  --spot-home-background: url('../../../assets/images/spot-the-difference/playful-gallery-v3.webp');
+}
+
+@media (orientation: portrait) {
+  .spot-home, .spot-loading {
+    --spot-home-background: url('../../../assets/images/spot-the-difference/playful-gallery-portrait-v2.webp');
+  }
+}
+
 .spot-loading {
+  --spot-loading-tint: #e3f3fa3d;
+  --spot-loading-letter-edge: #effaff;
+  /* Leave room for the animated check beside the fill at narrow widths. */
+  --sk-progress-width: min(280px, 72vw, calc(100vw - 104px));
+  --sk-ink: #193d5b;
+  --sk-card: #f5fcff;
+  --sk-fill: #8bc8ed;
   position: relative;
   display: grid;
   place-items: center;
   align-content: safe center;
-  gap: 32px;
-  padding: 48px 16px;
+  padding: max(64px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-left))
+    max(20px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-right));
   overflow: hidden;
   text-align: center;
-  background: #fff;
-  color: #1d1a4a;
+  background: linear-gradient(var(--spot-loading-tint), var(--spot-loading-tint)),
+    var(--spot-home-background) center / cover no-repeat #d7e9ef;
+  color: #193d5b;
   font: 700 1rem/1.5 var(--ui-font);
 }
-.spot-loading sakuga-progress {
-  --sk-progress-width: min(280px, 72vw);
-  --sk-fill: #e868a1;
-  min-height: 206px;
+
+.spot-loading-content {
+  display: grid;
+  justify-items: center;
+  gap: clamp(8px, 2dvh, 18px);
 }
-.spot-loading p { margin: 0; }
+
+.spot-loading-mascot {
+  display: block;
+  width: min(224px, 57vw, 28dvh);
+  height: auto;
+}
+
+.spot-loading-meter {
+  position: relative;
+  width: var(--sk-progress-width);
+}
+
+.spot-loading-lettering {
+  position: absolute;
+  inset: 12px auto auto 6%;
+  z-index: 1;
+  font: italic 900 clamp(1.25rem, 5.4vw, 1.8rem)/1 var(--ui-font);
+  letter-spacing: .04em;
+  text-shadow: 0 2px var(--spot-loading-letter-edge);
+  transform: rotate(-8deg);
+}
+
+.spot-loading-basic { padding-top: 70px; }
+.spot-loading-basic progress {
+  display: block;
+  width: 100%;
+  height: 38px;
+  accent-color: var(--sk-fill);
+}
+.spot-loading-percent {
+  display: table;
+  margin: 64px auto 0;
+  padding: 3px 13px 4px;
+  border: 2px solid var(--sk-ink);
+  background: var(--sk-card);
+  box-shadow: 4px 4px var(--sk-fill);
+  color: var(--sk-ink);
+  font: italic 900 1.25rem/1.1 var(--ui-font);
+  transform: skewX(-12deg);
+}
+
+.spot-loading p {
+  margin: 0;
+  padding: 2px 12px;
+  border-radius: 1em;
+  background: #f5fcffe6;
+  color: #193d5b;
+}
 .spot-loading-retry button { margin-top: 12px; }
 @media (prefers-color-scheme: dark) {
-  .spot-loading { background: #242242; color: #fff; }
-  .spot-loading sakuga-progress { --sk-ink: #171338; --sk-card: #f0efff; }
-  .spot-loading sakuga-progress::part(bar) { outline: 2px solid #b8b3ff; }
+  .spot-loading {
+    --spot-loading-tint: #112d45a8;
+    --spot-loading-letter-edge: #193d5b;
+    background-color: #17354d;
+    color: #f5fcff;
+  }
+  .spot-loading sakuga-progress::part(bar) { outline: 2px solid #bde4fa; }
+  .spot-loading p { background: #17354de6; color: #f5fcff; }
 }
 @media (max-height: 420px) {
-  .spot-loading { gap: 10px; padding-block: 12px; }
-}
-@media (max-height: 330px) {
-  .spot-loading { overflow-y: auto; scrollbar-width: none; }
+  .spot-loading {
+    padding-block: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-bottom));
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+  .spot-loading-mascot { width: min(150px, 38dvh, max(56px, calc(100vw - 230px))); }
 }
 
 .spot-home {
-  --spot-home-background: var(--spot-home-landscape);
   --spot-home-fg: #193d5b;
   /* Match the centered 1536 × 1024 cover image and the inner edges of its arch. */
   --gallery-image-width: max(100vw, 150dvh);
@@ -181,7 +253,6 @@
 
 @media (orientation: portrait) {
   .spot-home {
-    --spot-home-background: var(--spot-home-portrait);
     /* The 1024 × 1536 portrait arch is effectively centered. */
     --gallery-image-width: max(100vw, calc(100dvh * 2 / 3));
     --arch-opening-width: calc(var(--gallery-image-width) * .94);
