@@ -65,7 +65,7 @@ it('寬版交換入口位置時，導覽順序跟著畫面調整', () => {
 });
 it.each([
   { category: 'games', title: '學習小遊戲', cards: [
-    ['大耳狗來找碴', 'spot-the-difference', ''],
+    ['大耳狗來找碴', 'spot-the-difference', 'spot-the-difference-preview-v1.webp'],
     ['魔法工坊', 'magic-workshop', 'magic-workshop-preview-v5.webp'],
     ['魔法禁書庫', 'side-scroller', 'side-scroller-preview-v1.webp'],
     ['黃金貓頭鷹雕像失竊事件', 'detective-golden-owl', 'detective-golden-owl-preview-v4.webp'],

@@ -8,7 +8,13 @@
       "mona-lisa-left-v1.webp",
       "mona-lisa-right-v1.webp"
     ],
-    "mask": "levels/01-mona-lisa-mask.png"
+    "mask": "levels/01-mona-lisa-mask.png",
+    "revision": "dc5fcfe7ce0f",
+    "bytes": [
+      497846,
+      138578,
+      4198
+    ]
   },
   {
     "id": "02-napoleon",
@@ -19,7 +25,13 @@
       "levels/02-napoleon-left.webp",
       "levels/02-napoleon-right.webp"
     ],
-    "mask": "levels/02-napoleon-mask.png"
+    "mask": "levels/02-napoleon-mask.png",
+    "revision": "2d3bce7eee27",
+    "bytes": [
+      562958,
+      97608,
+      4402
+    ]
   },
   {
     "id": "03-the-scream",
@@ -30,7 +42,13 @@
       "levels/03-the-scream-left.webp",
       "levels/03-the-scream-right.webp"
     ],
-    "mask": "levels/03-the-scream-mask.png"
+    "mask": "levels/03-the-scream-mask.png",
+    "revision": "7ab9f32e6935",
+    "bytes": [
+      764166,
+      33418,
+      2889
+    ]
   },
   {
     "id": "04-girl-with-a-pearl-earring",
@@ -41,7 +59,13 @@
       "levels/04-girl-with-a-pearl-earring-left.webp",
       "levels/04-girl-with-a-pearl-earring-right.webp"
     ],
-    "mask": "levels/04-girl-with-a-pearl-earring-mask.png"
+    "mask": "levels/04-girl-with-a-pearl-earring-mask.png",
+    "revision": "d31309a149ec",
+    "bytes": [
+      321964,
+      22604,
+      3521
+    ]
   },
   {
     "id": "05-starry-night",
@@ -52,7 +76,13 @@
       "levels/05-starry-night-left.webp",
       "levels/05-starry-night-right.webp"
     ],
-    "mask": "levels/05-starry-night-mask.png"
+    "mask": "levels/05-starry-night-mask.png",
+    "revision": "71fe3634563b",
+    "bytes": [
+      1497800,
+      110370,
+      4392
+    ]
   },
   {
     "id": "06-great-wave",
@@ -63,7 +93,13 @@
       "levels/06-great-wave-left.webp",
       "levels/06-great-wave-right.webp"
     ],
-    "mask": "levels/06-great-wave-mask.png"
+    "mask": "levels/06-great-wave-mask.png",
+    "revision": "c98c32614a6e",
+    "bytes": [
+      1319672,
+      68242,
+      5253
+    ]
   },
   {
     "id": "07-water-lily-pond",
@@ -74,7 +110,13 @@
       "levels/07-water-lily-pond-left.webp",
       "levels/07-water-lily-pond-right.webp"
     ],
-    "mask": "levels/07-water-lily-pond-mask.png"
+    "mask": "levels/07-water-lily-pond-mask.png",
+    "revision": "1eadb4b5260f",
+    "bytes": [
+      1420924,
+      113918,
+      5148
+    ]
   },
   {
     "id": "08-american-gothic",
@@ -85,7 +127,13 @@
       "levels/08-american-gothic-left.webp",
       "levels/08-american-gothic-right.webp"
     ],
-    "mask": "levels/08-american-gothic-mask.png"
+    "mask": "levels/08-american-gothic-mask.png",
+    "revision": "31a32671811e",
+    "bytes": [
+      1177694,
+      194542,
+      7584
+    ]
   },
   {
     "id": "09-birth-of-venus",
@@ -96,7 +144,13 @@
       "levels/09-birth-of-venus-left.webp",
       "levels/09-birth-of-venus-right.webp"
     ],
-    "mask": "levels/09-birth-of-venus-mask.png"
+    "mask": "levels/09-birth-of-venus-mask.png",
+    "revision": "de26763c0afd",
+    "bytes": [
+      1104812,
+      174450,
+      7977
+    ]
   },
   {
     "id": "10-sunflowers",
@@ -107,7 +161,13 @@
       "levels/10-sunflowers-left.webp",
       "levels/10-sunflowers-right.webp"
     ],
-    "mask": "levels/10-sunflowers-mask.png"
+    "mask": "levels/10-sunflowers-mask.png",
+    "revision": "1ac3e339aec1",
+    "bytes": [
+      1349254,
+      167846,
+      7404
+    ]
   },
   {
     "id": "11-grande-jatte",
@@ -118,7 +178,13 @@
       "levels/11-grande-jatte-left.webp",
       "levels/11-grande-jatte-right.webp"
     ],
-    "mask": "levels/11-grande-jatte-mask.png"
+    "mask": "levels/11-grande-jatte-mask.png",
+    "revision": "0deb8df90525",
+    "bytes": [
+      1429130,
+      209406,
+      11186
+    ]
   },
   {
     "id": "12-the-dream",
@@ -129,7 +195,13 @@
       "levels/12-the-dream-left.webp",
       "levels/12-the-dream-right.webp"
     ],
-    "mask": "levels/12-the-dream-mask.png"
+    "mask": "levels/12-the-dream-mask.png",
+    "revision": "799a5205b6f4",
+    "bytes": [
+      1078866,
+      204784,
+      8565
+    ]
   },
   {
     "id": "13-the-kiss",
@@ -140,7 +212,13 @@
       "levels/13-the-kiss-left.webp",
       "levels/13-the-kiss-right.webp"
     ],
-    "mask": "levels/13-the-kiss-mask.png"
+    "mask": "levels/13-the-kiss-mask.png",
+    "revision": "3c34356ce86c",
+    "bytes": [
+      1112880,
+      228118,
+      10521
+    ]
   },
   {
     "id": "14-the-milkmaid",
@@ -151,7 +229,13 @@
       "levels/14-the-milkmaid-left.webp",
       "levels/14-the-milkmaid-right.webp"
     ],
-    "mask": "levels/14-the-milkmaid-mask.png"
+    "mask": "levels/14-the-milkmaid-mask.png",
+    "revision": "224770f1502f",
+    "bytes": [
+      849998,
+      134302,
+      4548
+    ]
   },
   {
     "id": "15-the-swing",
@@ -162,7 +246,13 @@
       "levels/15-the-swing-left.webp",
       "levels/15-the-swing-right.webp"
     ],
-    "mask": "levels/15-the-swing-mask.png"
+    "mask": "levels/15-the-swing-mask.png",
+    "revision": "ff496f4ac45e",
+    "bytes": [
+      1148776,
+      314062,
+      10793
+    ]
   },
   {
     "id": "16-whistlers-mother",
@@ -173,7 +263,13 @@
       "levels/16-whistlers-mother-left.webp",
       "levels/16-whistlers-mother-right.webp"
     ],
-    "mask": "levels/16-whistlers-mother-mask.png"
+    "mask": "levels/16-whistlers-mother-mask.png",
+    "revision": "74306574ba89",
+    "bytes": [
+      883990,
+      181646,
+      4027
+    ]
   },
   {
     "id": "17-the-card-players",
@@ -184,7 +280,13 @@
       "levels/17-the-card-players-left.webp",
       "levels/17-the-card-players-right.webp"
     ],
-    "mask": "levels/17-the-card-players-mask.png"
+    "mask": "levels/17-the-card-players-mask.png",
+    "revision": "8e81077cd844",
+    "bytes": [
+      1175170,
+      143526,
+      6269
+    ]
   },
   {
     "id": "18-wanderer-above-sea-of-fog",
@@ -195,7 +297,13 @@
       "levels/18-wanderer-above-sea-of-fog-left.webp",
       "levels/18-wanderer-above-sea-of-fog-right.webp"
     ],
-    "mask": "levels/18-wanderer-above-sea-of-fog-mask.png"
+    "mask": "levels/18-wanderer-above-sea-of-fog-mask.png",
+    "revision": "4abebe118452",
+    "bytes": [
+      1035552,
+      120562,
+      7288
+    ]
   },
   {
     "id": "19-the-persistence-of-memory",
@@ -206,7 +314,13 @@
       "levels/19-the-persistence-of-memory-left.webp",
       "levels/19-the-persistence-of-memory-right.webp"
     ],
-    "mask": "levels/19-the-persistence-of-memory-mask.png"
+    "mask": "levels/19-the-persistence-of-memory-mask.png",
+    "revision": "4e418a5f778a",
+    "bytes": [
+      1071844,
+      88222,
+      5616
+    ]
   },
   {
     "id": "20-arnolfini-portrait",
@@ -217,6 +331,1372 @@
       "levels/20-arnolfini-portrait-left.webp",
       "levels/20-arnolfini-portrait-right.webp"
     ],
-    "mask": "levels/20-arnolfini-portrait-mask.png"
+    "mask": "levels/20-arnolfini-portrait-mask.png",
+    "revision": "61650686ba15",
+    "bytes": [
+      1073798,
+      214012,
+      6811
+    ]
+  },
+  {
+    "id": "21-the-astronomer",
+    "title": "天文學家",
+    "width": 758,
+    "height": 1024,
+    "panels": [
+      "levels/21-the-astronomer-left.webp",
+      "levels/21-the-astronomer-right.webp"
+    ],
+    "mask": "levels/21-the-astronomer-mask.png",
+    "revision": "b750ae3147a6",
+    "bytes": [
+      1025968,
+      106352,
+      6345
+    ]
+  },
+  {
+    "id": "22-impression-sunrise",
+    "title": "印象・日出",
+    "width": 758,
+    "height": 1024,
+    "panels": [
+      "levels/22-impression-sunrise-left.webp",
+      "levels/22-impression-sunrise-right.webp"
+    ],
+    "mask": "levels/22-impression-sunrise-mask.png",
+    "revision": "0b4b85882d66",
+    "bytes": [
+      1204958,
+      46426,
+      3778
+    ]
+  },
+  {
+    "id": "23-red-fuji",
+    "title": "凱風快晴",
+    "width": 758,
+    "height": 1024,
+    "panels": [
+      "levels/23-red-fuji-left.webp",
+      "levels/23-red-fuji-right.webp"
+    ],
+    "mask": "levels/23-red-fuji-mask.png",
+    "revision": "aed69d562db4",
+    "bytes": [
+      1304030,
+      101902,
+      6271
+    ]
+  },
+  {
+    "id": "24-bedroom-in-arles",
+    "title": "亞爾的臥室",
+    "width": 758,
+    "height": 1024,
+    "panels": [
+      "levels/24-bedroom-in-arles-left.webp",
+      "levels/24-bedroom-in-arles-right.webp"
+    ],
+    "mask": "levels/24-bedroom-in-arles-mask.png",
+    "revision": "1500f7114063",
+    "bytes": [
+      1338290,
+      180336,
+      8280
+    ]
+  },
+  {
+    "id": "25-dance-at-bougival",
+    "title": "布吉瓦爾之舞",
+    "width": 758,
+    "height": 1024,
+    "panels": [
+      "levels/25-dance-at-bougival-left.webp",
+      "levels/25-dance-at-bougival-right.webp"
+    ],
+    "mask": "levels/25-dance-at-bougival-mask.png",
+    "revision": "a164960302d4",
+    "bytes": [
+      1274830,
+      339634,
+      12209
+    ]
+  },
+  {
+    "id": "26-the-dance-class",
+    "title": "舞蹈課",
+    "width": 758,
+    "height": 1024,
+    "panels": [
+      "levels/26-the-dance-class-left.webp",
+      "levels/26-the-dance-class-right.webp"
+    ],
+    "mask": "levels/26-the-dance-class-mask.png",
+    "revision": "1b518312c939",
+    "bytes": [
+      1045326,
+      61006,
+      4670
+    ]
+  },
+  {
+    "id": "27-paris-street-rainy-day",
+    "title": "巴黎街道・雨天",
+    "width": 758,
+    "height": 1024,
+    "panels": [
+      "levels/27-paris-street-rainy-day-left.webp",
+      "levels/27-paris-street-rainy-day-right.webp"
+    ],
+    "mask": "levels/27-paris-street-rainy-day-mask.png",
+    "revision": "a4ba620e7f24",
+    "bytes": [
+      1145684,
+      204832,
+      6930
+    ]
+  },
+  {
+    "id": "28-hunters-in-the-snow",
+    "title": "雪中獵人",
+    "width": 758,
+    "height": 1024,
+    "panels": [
+      "levels/28-hunters-in-the-snow-left.webp",
+      "levels/28-hunters-in-the-snow-right.webp"
+    ],
+    "mask": "levels/28-hunters-in-the-snow-mask.png",
+    "revision": "2898d6d58931",
+    "bytes": [
+      1333288,
+      76844,
+      6018
+    ]
+  },
+  {
+    "id": "29-woman-with-a-parasol",
+    "title": "撐陽傘的女人",
+    "width": 758,
+    "height": 1024,
+    "panels": [
+      "levels/29-woman-with-a-parasol-left.webp",
+      "levels/29-woman-with-a-parasol-right.webp"
+    ],
+    "mask": "levels/29-woman-with-a-parasol-mask.png",
+    "revision": "04b64d038fd6",
+    "bytes": [
+      1334798,
+      255986,
+      10567
+    ]
+  },
+  {
+    "id": "30-the-sleeping-gypsy",
+    "title": "沉睡的吉卜賽人",
+    "width": 758,
+    "height": 1024,
+    "panels": [
+      "levels/30-the-sleeping-gypsy-left.webp",
+      "levels/30-the-sleeping-gypsy-right.webp"
+    ],
+    "mask": "levels/30-the-sleeping-gypsy-mask.png",
+    "revision": "7df9e639b3fd",
+    "bytes": [
+      1134652,
+      158364,
+      7073
+    ]
+  },
+  {
+    "id": "31-the-harvesters",
+    "title": "收割者",
+    "width": 758,
+    "height": 1024,
+    "panels": [
+      "levels/31-the-harvesters-left.webp",
+      "levels/31-the-harvesters-right.webp"
+    ],
+    "mask": "levels/31-the-harvesters-mask.png",
+    "revision": "0499b3ae6609",
+    "bytes": [
+      1363786,
+      187858,
+      8536
+    ]
+  },
+  {
+    "id": "32-the-hay-wain",
+    "title": "乾草車",
+    "width": 758,
+    "height": 1024,
+    "panels": [
+      "levels/32-the-hay-wain-left.webp",
+      "levels/32-the-hay-wain-right.webp"
+    ],
+    "mask": "levels/32-the-hay-wain-mask.png",
+    "revision": "7893f26f03f3",
+    "bytes": [
+      1303182,
+      99316,
+      6249
+    ]
+  },
+  {
+    "id": "33-the-magpie",
+    "title": "喜鵲",
+    "width": 758,
+    "height": 1024,
+    "panels": [
+      "levels/33-the-magpie-left.webp",
+      "levels/33-the-magpie-right.webp"
+    ],
+    "mask": "levels/33-the-magpie-mask.png",
+    "revision": "c48ac49c309b",
+    "bytes": [
+      1330120,
+      107772,
+      7410
+    ]
+  },
+  {
+    "id": "34-plum-park-in-kameido",
+    "title": "龜戶梅屋舖",
+    "width": 758,
+    "height": 1024,
+    "panels": [
+      "levels/34-plum-park-in-kameido-left.webp",
+      "levels/34-plum-park-in-kameido-right.webp"
+    ],
+    "mask": "levels/34-plum-park-in-kameido-mask.png",
+    "revision": "df3536b73602",
+    "bytes": [
+      1381750,
+      112094,
+      6650
+    ]
+  },
+  {
+    "id": "35-view-of-delft",
+    "title": "代爾夫特風景",
+    "width": 758,
+    "height": 1024,
+    "panels": [
+      "levels/35-view-of-delft-left.webp",
+      "levels/35-view-of-delft-right.webp"
+    ],
+    "mask": "levels/35-view-of-delft-mask.png",
+    "revision": "20d620460961",
+    "bytes": [
+      1217346,
+      154726,
+      8202
+    ]
+  },
+  {
+    "id": "36-cafe-terrace-at-night",
+    "title": "夜晚露天咖啡座",
+    "width": 758,
+    "height": 1024,
+    "panels": [
+      "levels/36-cafe-terrace-at-night-left.webp",
+      "levels/36-cafe-terrace-at-night-right.webp"
+    ],
+    "mask": "levels/36-cafe-terrace-at-night-mask.png",
+    "revision": "41a8db923585",
+    "bytes": [
+      1428898,
+      241182,
+      9061
+    ]
+  },
+  {
+    "id": "37-a-bar-at-the-folies-bergere",
+    "title": "女神遊樂廳的吧台",
+    "width": 758,
+    "height": 1024,
+    "panels": [
+      "levels/37-a-bar-at-the-folies-bergere-left.webp",
+      "levels/37-a-bar-at-the-folies-bergere-right.webp"
+    ],
+    "mask": "levels/37-a-bar-at-the-folies-bergere-mask.png",
+    "revision": "feb08256a0ea",
+    "bytes": [
+      1239980,
+      121990,
+      7860
+    ]
+  },
+  {
+    "id": "38-the-railway",
+    "title": "鐵路",
+    "width": 758,
+    "height": 1024,
+    "panels": [
+      "levels/38-the-railway-left.webp",
+      "levels/38-the-railway-right.webp"
+    ],
+    "mask": "levels/38-the-railway-mask.png",
+    "revision": "66474177ff37",
+    "bytes": [
+      1228986,
+      108798,
+      8962
+    ]
+  },
+  {
+    "id": "39-the-fighting-temeraire",
+    "title": "戰艦無畏號",
+    "width": 758,
+    "height": 1024,
+    "panels": [
+      "levels/39-the-fighting-temeraire-left.webp",
+      "levels/39-the-fighting-temeraire-right.webp"
+    ],
+    "mask": "levels/39-the-fighting-temeraire-mask.png",
+    "revision": "583d08ca6ee4",
+    "bytes": [
+      1246812,
+      104646,
+      8364
+    ]
+  },
+  {
+    "id": "40-the-gleaners",
+    "title": "拾穗",
+    "width": 758,
+    "height": 1024,
+    "panels": [
+      "levels/40-the-gleaners-left.webp",
+      "levels/40-the-gleaners-right.webp"
+    ],
+    "mask": "levels/40-the-gleaners-mask.png",
+    "revision": "1232aa45fdcb",
+    "bytes": [
+      1265986,
+      119126,
+      9360
+    ]
+  },
+  {
+    "id": "41-the-skiff",
+    "title": "小舟",
+    "width": 758,
+    "height": 1024,
+    "panels": [
+      "levels/41-the-skiff-left.webp",
+      "levels/41-the-skiff-right.webp"
+    ],
+    "mask": "levels/41-the-skiff-mask.png",
+    "revision": "100a400dc4f0",
+    "bytes": [
+      1345732,
+      196514,
+      11120
+    ]
+  },
+  {
+    "id": "42-ejiri-in-suruga-province",
+    "title": "駿州江尻",
+    "width": 758,
+    "height": 1024,
+    "panels": [
+      "levels/42-ejiri-in-suruga-province-left.webp",
+      "levels/42-ejiri-in-suruga-province-right.webp"
+    ],
+    "mask": "levels/42-ejiri-in-suruga-province-mask.png",
+    "revision": "4369d0a91e58",
+    "bytes": [
+      1473124,
+      172320,
+      10966
+    ]
+  },
+  {
+    "id": "43-a-thousand-li-of-rivers-and-mountains",
+    "title": "千里江山圖",
+    "width": 758,
+    "height": 1024,
+    "panels": [
+      "levels/43-a-thousand-li-of-rivers-and-mountains-left.webp",
+      "levels/43-a-thousand-li-of-rivers-and-mountains-right.webp"
+    ],
+    "mask": "levels/43-a-thousand-li-of-rivers-and-mountains-mask.png",
+    "revision": "c26ec3538408",
+    "bytes": [
+      1353760,
+      90002,
+      7591
+    ]
+  },
+  {
+    "id": "44-the-little-street",
+    "title": "小街",
+    "width": 758,
+    "height": 1024,
+    "panels": [
+      "levels/44-the-little-street-left.webp",
+      "levels/44-the-little-street-right.webp"
+    ],
+    "mask": "levels/44-the-little-street-mask.png",
+    "revision": "4d9167244cf9",
+    "bytes": [
+      1276396,
+      139556,
+      10643
+    ]
+  },
+  {
+    "id": "45-the-childs-bath",
+    "title": "孩子的沐浴",
+    "width": 758,
+    "height": 1024,
+    "panels": [
+      "levels/45-the-childs-bath-left.webp",
+      "levels/45-the-childs-bath-right.webp"
+    ],
+    "mask": "levels/45-the-childs-bath-mask.png",
+    "revision": "8ae16e534524",
+    "bytes": [
+      1212406,
+      293268,
+      17279
+    ]
+  },
+  {
+    "id": "46-the-oxbow",
+    "title": "牛軛湖",
+    "width": 758,
+    "height": 1024,
+    "panels": [
+      "levels/46-the-oxbow-left.webp",
+      "levels/46-the-oxbow-right.webp"
+    ],
+    "mask": "levels/46-the-oxbow-mask.png",
+    "revision": "7f2688db4461",
+    "bytes": [
+      1260840,
+      83096,
+      8522
+    ]
+  },
+  {
+    "id": "47-sudden-shower",
+    "title": "大橋安宅驟雨",
+    "width": 758,
+    "height": 1024,
+    "panels": [
+      "levels/47-sudden-shower-left.webp",
+      "levels/47-sudden-shower-right.webp"
+    ],
+    "mask": "levels/47-sudden-shower-mask.png",
+    "revision": "27ca3a30ad7a",
+    "bytes": [
+      1338344,
+      186450,
+      7928
+    ]
+  },
+  {
+    "id": "48-self-portrait-in-a-straw-hat",
+    "title": "戴草帽的自畫像",
+    "width": 758,
+    "height": 1024,
+    "panels": [
+      "levels/48-self-portrait-in-a-straw-hat-left.webp",
+      "levels/48-self-portrait-in-a-straw-hat-right.webp"
+    ],
+    "mask": "levels/48-self-portrait-in-a-straw-hat-mask.png",
+    "revision": "1bcd28b71a9d",
+    "bytes": [
+      1241694,
+      229306,
+      9228
+    ]
+  },
+  {
+    "id": "49-mont-sainte-victoire",
+    "title": "聖維克多山",
+    "width": 758,
+    "height": 1024,
+    "panels": [
+      "levels/49-mont-sainte-victoire-left.webp",
+      "levels/49-mont-sainte-victoire-right.webp"
+    ],
+    "mask": "levels/49-mont-sainte-victoire-mask.png",
+    "revision": "df6824d00d0c",
+    "bytes": [
+      1410636,
+      183524,
+      9621
+    ]
+  },
+  {
+    "id": "50-soap-bubbles",
+    "title": "吹泡泡",
+    "width": 758,
+    "height": 1024,
+    "panels": [
+      "levels/50-soap-bubbles-left.webp",
+      "levels/50-soap-bubbles-right.webp"
+    ],
+    "mask": "levels/50-soap-bubbles-mask.png",
+    "revision": "7b1fd6b3cc9b",
+    "bytes": [
+      1186838,
+      146304,
+      9177
+    ]
+  },
+  {
+    "id": "51-boulevard-montmartre-at-night",
+    "title": "夜晚的蒙馬特大道",
+    "width": 758,
+    "height": 1024,
+    "panels": [
+      "levels/51-boulevard-montmartre-at-night-left.webp",
+      "levels/51-boulevard-montmartre-at-night-right.webp"
+    ],
+    "mask": "levels/51-boulevard-montmartre-at-night-mask.png",
+    "revision": "383faff4a25e",
+    "bytes": [
+      1371546,
+      150574,
+      7679
+    ]
+  },
+  {
+    "id": "52-breezing-up",
+    "title": "順風",
+    "width": 758,
+    "height": 1024,
+    "panels": [
+      "levels/52-breezing-up-left.webp",
+      "levels/52-breezing-up-right.webp"
+    ],
+    "mask": "levels/52-breezing-up-mask.png",
+    "revision": "ae428551e355",
+    "bytes": [
+      1228402,
+      208940,
+      8148
+    ]
+  },
+  {
+    "id": "53-dwelling-in-the-fuchun-mountains",
+    "title": "富春山居圖",
+    "width": 758,
+    "height": 1024,
+    "panels": [
+      "levels/53-dwelling-in-the-fuchun-mountains-left.webp",
+      "levels/53-dwelling-in-the-fuchun-mountains-right.webp"
+    ],
+    "mask": "levels/53-dwelling-in-the-fuchun-mountains-mask.png",
+    "revision": "e51939417f1b",
+    "bytes": [
+      1094494,
+      90330,
+      5719
+    ]
+  },
+  {
+    "id": "54-goldfish",
+    "title": "金魚",
+    "width": 758,
+    "height": 1024,
+    "panels": [
+      "levels/54-goldfish-left.webp",
+      "levels/54-goldfish-right.webp"
+    ],
+    "mask": "levels/54-goldfish-mask.png",
+    "revision": "4299551381ae",
+    "bytes": [
+      1343258,
+      266774,
+      9319
+    ]
+  },
+  {
+    "id": "55-walk-on-the-beach",
+    "title": "海灘漫步",
+    "width": 758,
+    "height": 1024,
+    "panels": [
+      "levels/55-walk-on-the-beach-left.webp",
+      "levels/55-walk-on-the-beach-right.webp"
+    ],
+    "mask": "levels/55-walk-on-the-beach-mask.png",
+    "revision": "8af9747146e1",
+    "bytes": [
+      1245400,
+      131248,
+      8826
+    ]
+  },
+  {
+    "id": "56-self-portrait-with-two-pupils",
+    "title": "與兩位學生的自畫像",
+    "width": 758,
+    "height": 1024,
+    "panels": [
+      "levels/56-self-portrait-with-two-pupils-left.webp",
+      "levels/56-self-portrait-with-two-pupils-right.webp"
+    ],
+    "mask": "levels/56-self-portrait-with-two-pupils-mask.png",
+    "revision": "2a32cb823689",
+    "bytes": [
+      1144448,
+      270188,
+      10913
+    ]
+  },
+  {
+    "id": "57-the-bookworm",
+    "title": "書蟲",
+    "width": 758,
+    "height": 1024,
+    "panels": [
+      "levels/57-the-bookworm-left.webp",
+      "levels/57-the-bookworm-right.webp"
+    ],
+    "mask": "levels/57-the-bookworm-mask.png",
+    "revision": "bf269957d7d3",
+    "bytes": [
+      1210368,
+      69768,
+      6957
+    ]
+  },
+  {
+    "id": "58-the-red-vineyard",
+    "title": "紅葡萄園",
+    "width": 758,
+    "height": 1024,
+    "panels": [
+      "levels/58-the-red-vineyard-left.webp",
+      "levels/58-the-red-vineyard-right.webp"
+    ],
+    "mask": "levels/58-the-red-vineyard-mask.png",
+    "revision": "50fb54f32cd4",
+    "bytes": [
+      1469974,
+      163010,
+      10776
+    ]
+  },
+  {
+    "id": "59-bathers-at-asnieres",
+    "title": "阿涅爾浴場",
+    "width": 758,
+    "height": 1024,
+    "panels": [
+      "levels/59-bathers-at-asnieres-left.webp",
+      "levels/59-bathers-at-asnieres-right.webp"
+    ],
+    "mask": "levels/59-bathers-at-asnieres-mask.png",
+    "revision": "3c67995d8e3a",
+    "bytes": [
+      1402892,
+      214092,
+      12841
+    ]
+  },
+  {
+    "id": "60-philosopher-in-meditation",
+    "title": "沉思的哲學家",
+    "width": 758,
+    "height": 1024,
+    "panels": [
+      "levels/60-philosopher-in-meditation-left.webp",
+      "levels/60-philosopher-in-meditation-right.webp"
+    ],
+    "mask": "levels/60-philosopher-in-meditation-mask.png",
+    "revision": "d5ecd7fdeeeb",
+    "bytes": [
+      1143048,
+      190716,
+      11067
+    ]
+  },
+  {
+    "id": "61-the-umbrella",
+    "title": "陽傘",
+    "width": 758,
+    "height": 1024,
+    "panels": [
+      "levels/61-the-umbrella-left.webp",
+      "levels/61-the-umbrella-right.webp"
+    ],
+    "mask": "levels/61-the-umbrella-mask.png",
+    "revision": "d7af373d39fc",
+    "bytes": [
+      1222544,
+      292616,
+      19807
+    ]
+  },
+  {
+    "id": "62-the-blue-boy",
+    "title": "藍衣少年",
+    "width": 758,
+    "height": 1024,
+    "panels": [
+      "levels/62-the-blue-boy-left.webp",
+      "levels/62-the-blue-boy-right.webp"
+    ],
+    "mask": "levels/62-the-blue-boy-mask.png",
+    "revision": "1ce621340cbb",
+    "bytes": [
+      1189964,
+      273786,
+      14367
+    ]
+  },
+  {
+    "id": "63-the-avenue-at-middelharnis",
+    "title": "米德爾哈尼斯的林蔭道",
+    "width": 758,
+    "height": 1024,
+    "panels": [
+      "levels/63-the-avenue-at-middelharnis-left.webp",
+      "levels/63-the-avenue-at-middelharnis-right.webp"
+    ],
+    "mask": "levels/63-the-avenue-at-middelharnis-mask.png",
+    "revision": "5279d49a4ac3",
+    "bytes": [
+      1276114,
+      145336,
+      11669
+    ]
+  },
+  {
+    "id": "64-the-garden-bench",
+    "title": "花園長椅",
+    "width": 758,
+    "height": 1024,
+    "panels": [
+      "levels/64-the-garden-bench-left.webp",
+      "levels/64-the-garden-bench-right.webp"
+    ],
+    "mask": "levels/64-the-garden-bench-mask.png",
+    "revision": "30226ecbd869",
+    "bytes": [
+      1315774,
+      195512,
+      13336
+    ]
+  },
+  {
+    "id": "65-the-terrace-at-sainte-adresse",
+    "title": "聖阿德雷斯的露臺",
+    "width": 758,
+    "height": 1024,
+    "panels": [
+      "levels/65-the-terrace-at-sainte-adresse-left.webp",
+      "levels/65-the-terrace-at-sainte-adresse-right.webp"
+    ],
+    "mask": "levels/65-the-terrace-at-sainte-adresse-mask.png",
+    "revision": "b3ff87228c08",
+    "bytes": [
+      1341438,
+      262188,
+      14236
+    ]
+  },
+  {
+    "id": "66-the-cornfield",
+    "title": "麥田",
+    "width": 758,
+    "height": 1024,
+    "panels": [
+      "levels/66-the-cornfield-left.webp",
+      "levels/66-the-cornfield-right.webp"
+    ],
+    "mask": "levels/66-the-cornfield-mask.png",
+    "revision": "d3f10420b514",
+    "bytes": [
+      1378718,
+      100342,
+      9498
+    ]
+  },
+  {
+    "id": "67-the-basket-of-apples",
+    "title": "蘋果籃",
+    "width": 758,
+    "height": 1024,
+    "panels": [
+      "levels/67-the-basket-of-apples-left.webp",
+      "levels/67-the-basket-of-apples-right.webp"
+    ],
+    "mask": "levels/67-the-basket-of-apples-mask.png",
+    "revision": "441171d04ca2",
+    "bytes": [
+      1222484,
+      448296,
+      15781
+    ]
+  },
+  {
+    "id": "68-the-windmill-at-wijk",
+    "title": "維克的風車",
+    "width": 758,
+    "height": 1024,
+    "panels": [
+      "levels/68-the-windmill-at-wijk-left.webp",
+      "levels/68-the-windmill-at-wijk-right.webp"
+    ],
+    "mask": "levels/68-the-windmill-at-wijk-mask.png",
+    "revision": "bf57dbe17d4b",
+    "bytes": [
+      1271238,
+      138416,
+      10951
+    ]
+  },
+  {
+    "id": "69-the-flower-carrier",
+    "title": "背花的人",
+    "width": 758,
+    "height": 1024,
+    "panels": [
+      "levels/69-the-flower-carrier-left.webp",
+      "levels/69-the-flower-carrier-right.webp"
+    ],
+    "mask": "levels/69-the-flower-carrier-mask.png",
+    "revision": "1aff4aa19741",
+    "bytes": [
+      1190200,
+      273018,
+      13811
+    ]
+  },
+  {
+    "id": "70-the-gulf-stream-coast",
+    "title": "墨西哥灣流・海岸",
+    "width": 758,
+    "height": 1024,
+    "panels": [
+      "levels/70-the-gulf-stream-coast-left.webp",
+      "levels/70-the-gulf-stream-coast-right.webp"
+    ],
+    "mask": "levels/70-the-gulf-stream-coast-mask.png",
+    "revision": "b608599dc8d6",
+    "bytes": [
+      1290360,
+      186948,
+      10598
+    ]
+  },
+  {
+    "id": "71-rain-steam-and-speed",
+    "title": "雨、蒸汽和速度",
+    "width": 758,
+    "height": 1024,
+    "panels": [
+      "levels/71-rain-steam-and-speed-left.webp",
+      "levels/71-rain-steam-and-speed-right.webp"
+    ],
+    "mask": "levels/71-rain-steam-and-speed-mask.png",
+    "revision": "5d4ee08cd774",
+    "bytes": [
+      1268794,
+      116906,
+      10716
+    ]
+  },
+  {
+    "id": "72-the-geographer",
+    "title": "地理學家",
+    "width": 758,
+    "height": 1024,
+    "panels": [
+      "levels/72-the-geographer-left.webp",
+      "levels/72-the-geographer-right.webp"
+    ],
+    "mask": "levels/72-the-geographer-mask.png",
+    "revision": "eb454584e007",
+    "bytes": [
+      1184422,
+      234052,
+      13136
+    ]
+  },
+  {
+    "id": "73-the-brioche",
+    "title": "奶油麵包",
+    "width": 758,
+    "height": 1024,
+    "panels": [
+      "levels/73-the-brioche-left.webp",
+      "levels/73-the-brioche-right.webp"
+    ],
+    "mask": "levels/73-the-brioche-mask.png",
+    "revision": "b9fcf90f289f",
+    "bytes": [
+      1111334,
+      497014,
+      14732
+    ]
+  },
+  {
+    "id": "74-tower-of-babel",
+    "title": "巴別塔",
+    "width": 758,
+    "height": 1024,
+    "panels": [
+      "levels/74-tower-of-babel-left.webp",
+      "levels/74-tower-of-babel-right.webp"
+    ],
+    "mask": "levels/74-tower-of-babel-mask.png",
+    "revision": "33fdc0fbf432",
+    "bytes": [
+      1338466,
+      156718,
+      10330
+    ]
+  },
+  {
+    "id": "75-almond-blossom",
+    "title": "杏花",
+    "width": 758,
+    "height": 1024,
+    "panels": [
+      "levels/75-almond-blossom-left.webp",
+      "levels/75-almond-blossom-right.webp"
+    ],
+    "mask": "levels/75-almond-blossom-mask.png",
+    "revision": "b4739da6a139",
+    "bytes": [
+      1440914,
+      216902,
+      13725
+    ]
+  },
+  {
+    "id": "76-the-artists-garden-at-giverny",
+    "title": "吉維尼的藝術家花園",
+    "width": 758,
+    "height": 1024,
+    "panels": [
+      "levels/76-the-artists-garden-at-giverny-left.webp",
+      "levels/76-the-artists-garden-at-giverny-right.webp"
+    ],
+    "mask": "levels/76-the-artists-garden-at-giverny-mask.png",
+    "revision": "51aca6bd84ab",
+    "bytes": [
+      1385272,
+      211944,
+      13132
+    ]
+  },
+  {
+    "id": "77-carnation-lily-lily-rose",
+    "title": "康乃馨、百合、百合、玫瑰",
+    "width": 758,
+    "height": 1024,
+    "panels": [
+      "levels/77-carnation-lily-lily-rose-left.webp",
+      "levels/77-carnation-lily-lily-rose-right.webp"
+    ],
+    "mask": "levels/77-carnation-lily-lily-rose-mask.png",
+    "revision": "080459482157",
+    "bytes": [
+      1322978,
+      211056,
+      13828
+    ]
+  },
+  {
+    "id": "78-daughters-of-edward-darley-boit",
+    "title": "波伊特家的女兒們",
+    "width": 758,
+    "height": 1024,
+    "panels": [
+      "levels/78-daughters-of-edward-darley-boit-left.webp",
+      "levels/78-daughters-of-edward-darley-boit-right.webp"
+    ],
+    "mask": "levels/78-daughters-of-edward-darley-boit-mask.png",
+    "revision": "b98bc06daa35",
+    "bytes": [
+      1068096,
+      231186,
+      11302
+    ]
+  },
+  {
+    "id": "79-port-of-hamburg",
+    "title": "漢堡港",
+    "width": 758,
+    "height": 1024,
+    "panels": [
+      "levels/79-port-of-hamburg-left.webp",
+      "levels/79-port-of-hamburg-right.webp"
+    ],
+    "mask": "levels/79-port-of-hamburg-mask.png",
+    "revision": "c49a02557586",
+    "bytes": [
+      1202692,
+      190764,
+      12327
+    ]
+  },
+  {
+    "id": "80-the-blue-rigi",
+    "title": "藍色里吉山",
+    "width": 758,
+    "height": 1024,
+    "panels": [
+      "levels/80-the-blue-rigi-left.webp",
+      "levels/80-the-blue-rigi-right.webp"
+    ],
+    "mask": "levels/80-the-blue-rigi-mask.png",
+    "revision": "59e8f306d989",
+    "bytes": [
+      1250224,
+      153378,
+      10387
+    ]
+  },
+  {
+    "id": "81-children-on-the-beach",
+    "title": "海灘上的孩子",
+    "width": 758,
+    "height": 1024,
+    "panels": [
+      "levels/81-children-on-the-beach-left.webp",
+      "levels/81-children-on-the-beach-right.webp"
+    ],
+    "mask": "levels/81-children-on-the-beach-mask.png",
+    "revision": "bcd737a135a9",
+    "bytes": [
+      1190736,
+      215242,
+      13727
+    ]
+  },
+  {
+    "id": "82-salisbury-cathedral",
+    "title": "索爾茲伯里大教堂",
+    "width": 758,
+    "height": 1024,
+    "panels": [
+      "levels/82-salisbury-cathedral-left.webp",
+      "levels/82-salisbury-cathedral-right.webp"
+    ],
+    "mask": "levels/82-salisbury-cathedral-mask.png",
+    "revision": "8339b8d752fe",
+    "bytes": [
+      1306116,
+      139644,
+      9005
+    ]
+  },
+  {
+    "id": "83-under-the-horse-chestnut-tree",
+    "title": "七葉樹下",
+    "width": 758,
+    "height": 1024,
+    "panels": [
+      "levels/83-under-the-horse-chestnut-tree-left.webp",
+      "levels/83-under-the-horse-chestnut-tree-right.webp"
+    ],
+    "mask": "levels/83-under-the-horse-chestnut-tree-mask.png",
+    "revision": "d92244d319ef",
+    "bytes": [
+      1293472,
+      211724,
+      14376
+    ]
+  },
+  {
+    "id": "84-the-mill",
+    "title": "磨坊",
+    "width": 758,
+    "height": 1024,
+    "panels": [
+      "levels/84-the-mill-left.webp",
+      "levels/84-the-mill-right.webp"
+    ],
+    "mask": "levels/84-the-mill-mask.png",
+    "revision": "a4fb781bfd9b",
+    "bytes": [
+      1281390,
+      198748,
+      12074
+    ]
+  },
+  {
+    "id": "85-the-yellow-christ-orchard",
+    "title": "布列塔尼的秋園",
+    "width": 758,
+    "height": 1024,
+    "panels": [
+      "levels/85-the-yellow-christ-orchard-left.webp",
+      "levels/85-the-yellow-christ-orchard-right.webp"
+    ],
+    "mask": "levels/85-the-yellow-christ-orchard-mask.png",
+    "revision": "4f72938e868f",
+    "bytes": [
+      1258244,
+      183316,
+      10191
+    ]
+  },
+  {
+    "id": "86-the-chocolate-girl",
+    "title": "巧克力女孩",
+    "width": 758,
+    "height": 1024,
+    "panels": [
+      "levels/86-the-chocolate-girl-left.webp",
+      "levels/86-the-chocolate-girl-right.webp"
+    ],
+    "mask": "levels/86-the-chocolate-girl-mask.png",
+    "revision": "223c05522cf3",
+    "bytes": [
+      1063618,
+      284488,
+      13295
+    ]
+  },
+  {
+    "id": "87-the-bridge-at-argenteuil",
+    "title": "阿讓特伊之橋",
+    "width": 758,
+    "height": 1024,
+    "panels": [
+      "levels/87-the-bridge-at-argenteuil-left.webp",
+      "levels/87-the-bridge-at-argenteuil-right.webp"
+    ],
+    "mask": "levels/87-the-bridge-at-argenteuil-mask.png",
+    "revision": "173aceca4976",
+    "bytes": [
+      1396012,
+      159236,
+      12117
+    ]
+  },
+  {
+    "id": "88-miss-la-la-at-the-cirque",
+    "title": "費南多馬戲團",
+    "width": 758,
+    "height": 1024,
+    "panels": [
+      "levels/88-miss-la-la-at-the-cirque-left.webp",
+      "levels/88-miss-la-la-at-the-cirque-right.webp"
+    ],
+    "mask": "levels/88-miss-la-la-at-the-cirque-mask.png",
+    "revision": "6d203aec554c",
+    "bytes": [
+      1190734,
+      179950,
+      12139
+    ]
+  },
+  {
+    "id": "89-vase-with-fifteen-irises",
+    "title": "鳶尾花花瓶",
+    "width": 758,
+    "height": 1024,
+    "panels": [
+      "levels/89-vase-with-fifteen-irises-left.webp",
+      "levels/89-vase-with-fifteen-irises-right.webp"
+    ],
+    "mask": "levels/89-vase-with-fifteen-irises-mask.png",
+    "revision": "46dfd023c6a5",
+    "bytes": [
+      1432840,
+      409704,
+      10910
+    ]
+  },
+  {
+    "id": "90-a-friend-in-need-parlor",
+    "title": "犬友的牌桌",
+    "width": 758,
+    "height": 1024,
+    "panels": [
+      "levels/90-a-friend-in-need-parlor-left.webp",
+      "levels/90-a-friend-in-need-parlor-right.webp"
+    ],
+    "mask": "levels/90-a-friend-in-need-parlor-mask.png",
+    "revision": "69ff90a574bd",
+    "bytes": [
+      1227384,
+      176178,
+      11255
+    ]
+  },
+  {
+    "id": "91-the-luncheon",
+    "title": "午餐",
+    "width": 758,
+    "height": 1024,
+    "panels": [
+      "levels/91-the-luncheon-left.webp",
+      "levels/91-the-luncheon-right.webp"
+    ],
+    "mask": "levels/91-the-luncheon-mask.png",
+    "revision": "4a38eb3132ee",
+    "bytes": [
+      1360220,
+      374690,
+      20463
+    ]
+  },
+  {
+    "id": "92-morning-in-a-pine-forest",
+    "title": "松林的早晨",
+    "width": 758,
+    "height": 1024,
+    "panels": [
+      "levels/92-morning-in-a-pine-forest-left.webp",
+      "levels/92-morning-in-a-pine-forest-right.webp"
+    ],
+    "mask": "levels/92-morning-in-a-pine-forest-mask.png",
+    "revision": "320ebece339b",
+    "bytes": [
+      1334532,
+      212774,
+      16129
+    ]
+  },
+  {
+    "id": "93-the-valley-of-the-creuse",
+    "title": "克勒茲河谷",
+    "width": 758,
+    "height": 1024,
+    "panels": [
+      "levels/93-the-valley-of-the-creuse-left.webp",
+      "levels/93-the-valley-of-the-creuse-right.webp"
+    ],
+    "mask": "levels/93-the-valley-of-the-creuse-mask.png",
+    "revision": "e620a42c3848",
+    "bytes": [
+      1366220,
+      249630,
+      15275
+    ]
+  },
+  {
+    "id": "94-meadow-with-poplars",
+    "title": "白楊樹草地",
+    "width": 758,
+    "height": 1024,
+    "panels": [
+      "levels/94-meadow-with-poplars-left.webp",
+      "levels/94-meadow-with-poplars-right.webp"
+    ],
+    "mask": "levels/94-meadow-with-poplars-mask.png",
+    "revision": "f62a329c767b",
+    "bytes": [
+      1389570,
+      240672,
+      15305
+    ]
+  },
+  {
+    "id": "95-the-old-guitarist",
+    "title": "老吉他手",
+    "width": 758,
+    "height": 1024,
+    "panels": [
+      "levels/95-the-old-guitarist-left.webp",
+      "levels/95-the-old-guitarist-right.webp"
+    ],
+    "mask": "levels/95-the-old-guitarist-mask.png",
+    "revision": "f5384330a781",
+    "bytes": [
+      1131978,
+      234998,
+      13962
+    ]
+  },
+  {
+    "id": "96-avenue-of-the-palace",
+    "title": "宮殿前的長廊",
+    "width": 758,
+    "height": 1024,
+    "panels": [
+      "levels/96-avenue-of-the-palace-left.webp",
+      "levels/96-avenue-of-the-palace-right.webp"
+    ],
+    "mask": "levels/96-avenue-of-the-palace-mask.png",
+    "revision": "51d3ee71bbb6",
+    "bytes": [
+      1351422,
+      167048,
+      11889
+    ]
+  },
+  {
+    "id": "97-the-mountain",
+    "title": "山景・初雪",
+    "width": 758,
+    "height": 1024,
+    "panels": [
+      "levels/97-the-mountain-left.webp",
+      "levels/97-the-mountain-right.webp"
+    ],
+    "mask": "levels/97-the-mountain-mask.png",
+    "revision": "be880b40cfe5",
+    "bytes": [
+      1275292,
+      238290,
+      15608
+    ]
+  },
+  {
+    "id": "98-flowers-in-a-glass-vase",
+    "title": "玻璃瓶裡的花",
+    "width": 758,
+    "height": 1024,
+    "panels": [
+      "levels/98-flowers-in-a-glass-vase-left.webp",
+      "levels/98-flowers-in-a-glass-vase-right.webp"
+    ],
+    "mask": "levels/98-flowers-in-a-glass-vase-mask.png",
+    "revision": "bed881149873",
+    "bytes": [
+      1120056,
+      228030,
+      13304
+    ]
+  },
+  {
+    "id": "99-the-pierre-bridge",
+    "title": "石橋與河岸",
+    "width": 758,
+    "height": 1024,
+    "panels": [
+      "levels/99-the-pierre-bridge-left.webp",
+      "levels/99-the-pierre-bridge-right.webp"
+    ],
+    "mask": "levels/99-the-pierre-bridge-mask.png",
+    "revision": "701319b44166",
+    "bytes": [
+      1225794,
+      144800,
+      10183
+    ]
+  },
+  {
+    "id": "100-the-great-gallery",
+    "title": "百幅名畫展",
+    "width": 758,
+    "height": 1024,
+    "panels": [
+      "levels/100-the-great-gallery-left.webp",
+      "levels/100-the-great-gallery-right.webp"
+    ],
+    "mask": "levels/100-the-great-gallery-mask.png",
+    "revision": "c287edfb8659",
+    "bytes": [
+      1258004,
+      135444,
+      8362
+    ]
   }
 ]

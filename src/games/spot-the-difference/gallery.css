@@ -215,7 +215,7 @@
 }
 .spot-artboard { position: relative; }
 .spot-frame .spot-artboard { width: var(--print-width); }
-.spot-artboard img {
+.spot-artboard :is(img, canvas) {
   display: block;
   width: 100%;
   aspect-ratio: var(--spot-painting-ratio);
@@ -259,29 +259,24 @@
   isolation: isolate;
   display: grid;
   place-items: center;
-  width: clamp(24px, 2.65vw, 36px);
+  width: clamp(27.6px, 3.0475vw, 41.4px);
   aspect-ratio: 1;
-  color: #2b3446;
-  font: 850 clamp(.74rem, 1.2vw, .95rem)/1 var(--ui-font);
+  color: #14203ac9;
+  font: 850 clamp(.85rem, 1.38vw, 1.1rem)/1 var(--ui-font);
+  -webkit-text-stroke: 2.5px #fff9eac9;
+  paint-order: stroke fill;
 }
-.spot-match::before,
-.spot-match::after { content: ''; position: absolute; z-index: -1; }
 .spot-match::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
   inset: 0;
   transform: rotate(var(--stamp-angle));
-  border: 2px solid #fff3d9;
+  border: 2px solid var(--stamp-color);
   border-radius: var(--stamp-shape);
-  background: radial-gradient(ellipse at 75% 75%, #8a5e342b, transparent 63%),
-    repeating-linear-gradient(120deg, #fff3 0 1px, transparent 1px 4px), var(--stamp-color);
-  box-shadow: 0 0 0 1px #463858a6, 0 2px 3px #372a3c74;
-}
-.spot-match::after {
-  inset: 17% auto auto 17%;
-  width: 30%;
-  height: 16%;
-  transform: rotate(-33deg);
-  border-top: 2px solid #fff9ebbd;
-  border-radius: 50%;
+  background: color-mix(in srgb, var(--stamp-color) 16%, transparent);
+  box-shadow: 0 0 0 1.5px #14203a, 0 0 0 2.5px #fff9ea;
+  opacity: .8;
 }
 .spot-match[data-order='2'] { --stamp-color: #bde4ed; --stamp-shape: 40% 54% 39% 51% / 49% 46% 54% 47%; --stamp-angle: 13deg; }
 .spot-match[data-order='3'] { --stamp-color: #f9c4c5; --stamp-shape: 58% 41% 55% 45% / 43% 51% 54% 61%; --stamp-angle: -17deg; }
@@ -340,7 +335,7 @@
 .spot-wall[data-renderer='pixi'] img { color: transparent; }
 .spot-exhibit-canvas { position: absolute; inset: 0; pointer-events: none; }
 .spot-exhibit-canvas canvas { display: block; }
-.spot-wall[data-renderer='image'] canvas { visibility: hidden; }
+.spot-wall[data-renderer='image'] .spot-exhibit-canvas { visibility: hidden; }
 .spot-art-error { position: absolute; z-index: 3; margin: 0; padding: 8px 12px; background: var(--paper); border-radius: 6px; }
 .spot-art-error p { margin: 0 0 8px; }
 

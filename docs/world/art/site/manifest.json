@@ -19,6 +19,15 @@
   },
   "assets": [
     {
+      "source": "lobby-spot-the-difference-preview-v1.png",
+      "size": [1586, 992],
+      "grid": [1, 1],
+      "anchor": "50% / 50%，單張完整縮放，保留兩側畫框與放大鏡",
+      "prompt": "Single 8:5 landscape game thumbnail, one 1536x960 frame. A charming tactile children's art gallery spot-the-difference puzzle illustrated as cut paper and gouache, bold simple shapes, instantly legible at 216x135. Straight-on view of two large identical separate antique yellow-gold framed paintings side by side against a pale powder blue gallery wall with tiny warm twinkles and quiet paper texture. Their aligned frames fill the composition, just a tiny gap. Both paintings are matching night landscapes inspired by the swirling midnight cobalt and turquoise winds and golden stars of Van Gogh's Starry Night, little sleepy village with warm lit windows nestled in teal rolling hills. One obvious change: in upper right of the left painting a big glowing yellow crescent moon, in same spot on right a big golden five-pointed star instead. A single playful chunky brass magnifying glass with short coral red handle angled toward bottom right floats in front of the right painting, encircling that golden star with the clear lens, luminous white glint, subtly dimensional shadows. No people, no faces, no animals. Crisp silhouettes, saturated and inviting, few details. Keep both frames, lens, full handle, glints and shadows entirely inside 6% safe margins from all four edges, center anchor 50% 50%. No text or letters, no UI, no numbers, no watermark, no border around whole image.",
+      "paper": "lobby-parchment-games-v3.png（水平翻轉）",
+      "output": "lobby-spot-the-difference-preview-v1.webp"
+    },
+    {
       "source": "lobby-water-acid-base-capture-v1.jpg",
       "size": [312, 195],
       "grid": [1, 1],

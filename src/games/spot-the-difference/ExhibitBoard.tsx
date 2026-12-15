@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties, type MouseEvent, type KeyboardEvent, type ReactNode } from 'react';
 import { Icon } from '../../components/Icon';
-import { art, loadMask, matchPoint, type DifferenceMask, type Level, type Match, type Point } from './levels';
+import { loadMask, matchPoint, type DifferenceMask, type Level, type Match, type Point } from './levels';
 import { COMPETITION_FEEDBACK_MS, COMPETITION_ROUND_MS, DIFFERENCES, HIT_POINTS, MISS_SECONDS,
   ROUND_FEEDBACK_MS, roundScore, secondsLeft, type Score } from './rules';
 import { mountExhibit } from './scene';
@@ -80,7 +80,9 @@ function Painting({ level, side, found, feedback, playable, onGuess }: PaintingP
   }
 
   return <div className="spot-artboard">
-    <img src={art + level.panels[side]} width={level.width} height={level.height} alt="" draggable={false} />
+    {side === 0
+      ? <img src={level.panels[0]} width={level.width} height={level.height} alt="" draggable={false} />
+      : <canvas width={level.width} height={level.height} aria-hidden="true" />}
     <button type="button" className="spot-hit-area" aria-label={`在${sides[side]}找差異`}
       aria-describedby="spot-keyboard" aria-disabled={!playable}
       onPointerDown={event => { pointerType.current = event.pointerType; }}
@@ -143,16 +145,23 @@ export function ExhibitBoard({ level, competition, fullscreenControl, musicContr
     if (!host || !canvas) return;
     const controller = new AbortController();
     const { signal } = controller;
-    const paintings = Array.from(host.querySelectorAll('img'));
-    void Promise.all([loadMask(level, signal), ...paintings.map(painting => painting.decode())])
+    const left = host.querySelector<HTMLImageElement>('.spot-artboard img')!;
+    const right = host.querySelector<HTMLCanvasElement>('.spot-artboard canvas')!;
+    const changes = new Image();
+    changes.src = level.panels[1];
+    void Promise.all([loadMask(level, signal), left.decode(), changes.decode()])
       .then(([mask]) => {
         if (signal.aborted) return;
+        const ctx = right.getContext('2d');
+        if (!ctx) throw new Error('無法還原畫作');
+        ctx.drawImage(left, 0, 0);
+        ctx.drawImage(changes, 0, 0);
         maskRef.current = mask;
         setRound({
           phase: 'playing', deadline: timed ? Date.now() + COMPETITION_ROUND_MS : null,
           remaining: COMPETITION_ROUND_MS / 1000, found: [], message: '',
         });
-        return mountExhibit(canvas, paintings, signal, setCanvasReady)
+        return mountExhibit(canvas, [left, right], signal, setCanvasReady)
           .catch(() => { if (!signal.aborted) setCanvasReady(false); });
       })
       .catch(() => { if (!signal.aborted) setRound({ phase: 'error' }); });

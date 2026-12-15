@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { Icon } from '../../components/Icon';
 import { ExhibitBoard } from './ExhibitBoard';
-import { levels } from './levels';
+import type { Level } from './levels';
 import type { SoundCue } from './sound-effects';
 import { COMPETITION_ROUND_MS, shuffleDeck, standings, teamResult, validCount,
   type Score, type TeamResult } from './rules';
@@ -169,16 +169,19 @@ function TeamScores({ team, name, rank }: { team: TeamResult; name?: string; ran
 }
 
 interface Session {
+  deck: Level[];
   phase: 'handoff' | 'playing' | 'complete';
   scores: Score[];
   teams: TeamResult[];
 }
 
-export function Competition({ plan, playSound, ...controls }: CompetitionControls & {
+export function Competition({ levels, plan, playSound, ...controls }: CompetitionControls & {
+  levels: Level[];
   plan: CompetitionPlan; playSound(cue: SoundCue): void;
 }) {
-  const [deck] = useState(() => shuffleDeck(levels));
-  const [state, setState] = useState<Session>({ phase: 'handoff', scores: [], teams: [] });
+  const [state, setState] = useState<Session>(() => ({
+    deck: shuffleDeck(levels), phase: 'handoff', scores: [], teams: [],
+  }));
   const group = state.teams.length + 1;
   const name = plan.names[group];
   const groupLabel = name ?? `第 ${group} 組`;
@@ -188,10 +191,12 @@ export function Competition({ plan, playSound, ...controls }: CompetitionControl
   const completeRound = useCallback((score: Score) => setState(current => {
     if (current.phase !== 'playing') return current;
     const scores = [...current.scores, score];
-    if (scores.length < rounds) return { ...current, scores };
+    // Deal across team handoffs. Reshuffle only after everybody has used the entire deck.
+    const deck = current.deck.length > 1 ? current.deck.slice(1) : shuffleDeck(levels, current.deck[0]);
+    if (scores.length < rounds) return { ...current, deck, scores };
     const teams = [...current.teams, teamResult(group, scores)];
-    return { teams, scores: [], phase: group < plan.groups ? 'handoff' : 'complete' };
-  }), [group, rounds, plan.groups]);
+    return { deck, teams, scores: [], phase: group < plan.groups ? 'handoff' : 'complete' };
+  }), [group, rounds, plan.groups, levels]);
 
   if (state.phase === 'complete') {
     return <CompetitionScreen title="競賽結束" variant="results" {...controls}>
@@ -219,7 +224,7 @@ export function Competition({ plan, playSound, ...controls }: CompetitionControl
       {previous && <TeamScores team={previous} name={plan.names[previous.group]} />}
     </CompetitionScreen>;
   }
-  return <ExhibitBoard key={`${group}-${player}`} level={deck[(player - 1) % deck.length]}
+  return <ExhibitBoard key={`${group}-${player}`} level={state.deck[0]}
     competition={{ group, name, player, players: rounds }}
     {...controls} playSound={playSound} onComplete={completeRound} />;
 }

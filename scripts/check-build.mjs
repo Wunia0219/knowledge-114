@@ -1,5 +1,6 @@
 import { readdir, readFile, access } from 'node:fs/promises';
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { pageRoutes } from '../src/page-routes.ts';
 const root = new URL('../', import.meta.url);
 const base = process.env.VITE_BASE_PATH || '/';
@@ -34,17 +35,29 @@ const readManifest = async path => JSON.parse(await readFile(new URL(path, root)
 const siteArt = await readManifest('docs/world/art/site/display-manifest.json');
 const workshopArt = await readManifest('docs/world/art/manifests/display-manifest.json');
 const spotLevels = await readManifest(spotDir + 'levels/index.json');
+assert.equal(spotLevels.length, 100);
+assert.equal(new Set(spotLevels.map(level => level.id)).size, spotLevels.length);
 assert.deepEqual((await readdir(new URL('dist/' + siteDir, root))).sort(), siteArt.map(({ file }) => file).sort(),
   '網站發布圖片必須與現役美術清單一致');
 for (const path of [
   'config.json', 'assets/js/detective/engine.js', 'assets/js/detective/progress.js',
   'assets/vendor/pixi.esm.min.js', 'assets/audio/magic-workshop/bgm.mp3',
+  'assets/vendor/sakuga-progress.js', 'assets/vendor/sakuga-LICENSE.txt',
   'assets/audio/spot-the-difference/joyride.mp3',
   ...siteArt.map(({ file }) => siteDir + file),
   ...workshopArt.assets.map(({ file }) => workshop + 'display/' + file),
-  ...spotLevels.flatMap(({ panels, mask }) => [...panels, mask].map(path => spotDir + path)),
 ]) {
   assert.deepEqual(await readFile(new URL(path, root)), await readFile(new URL('dist/' + path, root)), path);
+}
+for (const { id, panels, mask, revision, bytes } of spotLevels) {
+  const digest = createHash('sha256');
+  for (const [i, path] of [...panels, mask].entries()) {
+    const file = await readFile(new URL('dist/' + spotDir + path, root));
+    assert.deepEqual(file, await readFile(new URL(spotDir + path, root)), path);
+    assert.equal(file.length, bytes[i], path);
+    digest.update(file);
+  }
+  assert.equal(digest.digest('hex').slice(0, 12), revision, id);
 }
 for (const file of await readdir(new URL('dist/' + workshop, root), { recursive: true })) {
   assert.ok(file === 'display' || file.endsWith('.webp'), '工坊只發布顯示素材：' + file);

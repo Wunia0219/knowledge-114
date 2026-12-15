@@ -5,8 +5,8 @@
 
 @media (any-pointer: fine) and (forced-colors: none) {
   .spot-game-shell {
-    /* 32 × 32 paper cutout. Align clicks with the center of the lens. */
-    --spot-magnifier: url('../../../assets/images/spot-the-difference/paper-magnifier-cursor.png') 11 11;
+    /* 32px × 1.15, rounded to a whole pixel. Hotspot at the clear lens center. */
+    --spot-magnifier: url('../../../assets/images/spot-the-difference/paper-magnifier-cursor-v2.svg') 13 13;
     cursor: var(--spot-magnifier), auto;
   }
 
@@ -17,6 +17,38 @@
   .spot-game-shell .spot-hit-area:not([aria-disabled='true']) {
     cursor: var(--spot-magnifier), crosshair;
   }
+}
+
+.spot-loading {
+  position: relative;
+  display: grid;
+  place-items: center;
+  align-content: safe center;
+  gap: 32px;
+  padding: 48px 16px;
+  overflow: hidden;
+  text-align: center;
+  background: #fff;
+  color: #1d1a4a;
+  font: 700 1rem/1.5 var(--ui-font);
+}
+.spot-loading sakuga-progress {
+  --sk-progress-width: min(280px, 72vw);
+  --sk-fill: #e868a1;
+  min-height: 206px;
+}
+.spot-loading p { margin: 0; }
+.spot-loading-retry button { margin-top: 12px; }
+@media (prefers-color-scheme: dark) {
+  .spot-loading { background: #242242; color: #fff; }
+  .spot-loading sakuga-progress { --sk-ink: #171338; --sk-card: #f0efff; }
+  .spot-loading sakuga-progress::part(bar) { outline: 2px solid #b8b3ff; }
+}
+@media (max-height: 420px) {
+  .spot-loading { gap: 10px; padding-block: 12px; }
+}
+@media (max-height: 330px) {
+  .spot-loading { overflow-y: auto; scrollbar-width: none; }
 }
 
 .spot-home {

@@ -2,15 +2,12 @@ import type { App, Pixi, Texture } from '../magic-workshop/scene-types';
 
 export async function mountExhibit(
   host: HTMLElement,
-  paintings: readonly HTMLImageElement[],
+  paintings: readonly (HTMLImageElement | HTMLCanvasElement)[],
   signal: AbortSignal,
   onReady: (ready: boolean) => void,
 ) {
   // The same decoded images remain available if the renderer cannot start.
-  const [pixi] = await Promise.all([
-    import(/* @vite-ignore */ `${import.meta.env.BASE_URL}assets/vendor/pixi.esm.min.js`) as Promise<Pixi>,
-    ...paintings.map(painting => painting.decode()),
-  ]);
+  const pixi: Pixi = await import(/* @vite-ignore */ `${import.meta.env.BASE_URL}assets/vendor/pixi.esm.min.js`);
   signal.throwIfAborted();
 
   const app: App = new pixi.Application();

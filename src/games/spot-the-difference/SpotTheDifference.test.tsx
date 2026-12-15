@@ -2,7 +2,7 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { SpotTheDifference } from './SpotTheDifference';
-import { matchPoint, type DifferenceMask } from './levels';
+import { levels, matchPoint, type DifferenceMask } from './levels';
 import { COMPETITION_FEEDBACK_MS, COMPETITION_ROUND_MS, ROUND_FEEDBACK_MS,
   roundScore, shuffleDeck, standings, teamResult } from './rules';
 import hitSound from './audio/case-dialogue-blip.mp3?inline';
@@ -10,7 +10,7 @@ import clearSound from './audio/case-confirm.mp3?inline';
 
 const { mask } = vi.hoisted(() => ({
   mask: {
-    width: 100, height: 100, labels: Uint8Array.from({ length: 10_000 }, (_, index) =>
+    width: 100, height: 100, areas: Uint32Array.of(9995, 1, 1, 1, 1, 1), labels: Uint8Array.from({ length: 10_000 }, (_, index) =>
       index >= 5010 && index <= 5090 && index % 20 === 10 ? (index - 5010) / 20 + 1 : 0),
   },
 }));
@@ -22,6 +22,7 @@ vi.mock('./scene', () => ({ mountExhibit: async () => undefined }));
 
 beforeEach(() => {
   vi.useFakeTimers();
+  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({ drawImage: vi.fn() } as unknown as CanvasRenderingContext2D);
   const playing = new WeakSet<HTMLMediaElement>();
   vi.spyOn(HTMLMediaElement.prototype, 'paused', 'get').mockImplementation(function (this: HTMLMediaElement) {
     return !playing.has(this);
@@ -55,7 +56,7 @@ function pick(panel: '左圖' | '右圖', x: number, y = 50) {
 }
 
 it('單人模式忽略重複答案，對照圖同步標記，五處找齊後換一幅畫', async () => {
-  const { container } = render(<SpotTheDifference />);
+  const { container } = render(<SpotTheDifference levels={levels} />);
   await click('單人模式');
   const title = screen.getByRole('heading').textContent;
   expect(container.querySelector('.spot-round-timer')).toBeNull();
@@ -81,7 +82,7 @@ it('單人模式忽略重複答案，對照圖同步標記，五處找齊後換�
   expect(screen.getByText('五處都找到了！')).toBeTruthy();
   expect(container.querySelectorAll('.spot-match')).toHaveLength(10);
   for (const artwork of screen.getAllByRole('button', { name: /在[左右]圖找差異/ })) {
-    expect(Array.from(artwork.querySelectorAll<HTMLElement>('.spot-match'), marker => marker.dataset.order))
+    expect(Array.from(artwork.querySelectorAll<HTMLElement>('.spot-match'), marker => marker.firstChild?.nodeValue))
       .toEqual(['1', '2', '3', '4', '5']);
   }
   await act(async () => { await vi.advanceTimersByTimeAsync(ROUND_FEEDBACK_MS); });
@@ -93,7 +94,7 @@ it('單人模式忽略重複答案，對照圖同步標記，五處找齊後換�
 it('大廳嘗試播放音樂，模式切換保留播放進度與暫停狀態', async () => {
   const play = vi.mocked(HTMLMediaElement.prototype.play);
   play.mockRejectedValueOnce(new DOMException('Autoplay blocked', 'NotAllowedError'));
-  const { container } = render(<SpotTheDifference />);
+  const { container } = render(<SpotTheDifference levels={levels} />);
   const track = container.querySelector('audio')!;
   const musicCalls = () => play.mock.contexts.filter(player => player === track);
   expect(track.loop).toBe(true);
@@ -132,7 +133,7 @@ it('大廳嘗試播放音樂，模式切換保留播放進度與暫停狀態', a
 });
 
 it('音樂鍵控制找到和過關音效，點錯維持安靜，過關才降低背景樂', async () => {
-  const { container } = render(<SpotTheDifference />);
+  const { container } = render(<SpotTheDifference levels={levels} />);
   const track = container.querySelector('audio')!;
   const normalVolume = track.volume;
   const playingEffects = () => vi.mocked(HTMLMediaElement.prototype.play).mock.contexts
@@ -186,7 +187,7 @@ it('音樂鍵控制找到和過關音效，點錯維持安靜，過關才降低�
 });
 
 it('全螢幕跟隨瀏覽器狀態且換關時維持', async () => {
-  const { container } = render(<SpotTheDifference />);
+  const { container } = render(<SpotTheDifference levels={levels} />);
   await click('單人模式');
   const shell = container.querySelector('.spot-game-shell')!;
   let active: Element | null = null;
@@ -224,7 +225,7 @@ it('全螢幕跟隨瀏覽器狀態且換關時維持', async () => {
 });
 
 it('競賽按各組人數進行，從設定、組間交接到排名保留全螢幕', async () => {
-  const { container } = render(<SpotTheDifference />);
+  const { container } = render(<SpotTheDifference levels={levels} />);
   await click('競賽模式');
   const shell = container.querySelector('.spot-game-shell')!;
   await click('全螢幕');
@@ -265,12 +266,14 @@ it('競賽按各組人數進行，從設定、組間交接到排名保留全螢�
   expect(screen.getByText('0.0')).toBeTruthy();
   expect(container.querySelector('.spot-round-timer')).toBeNull();
   await click('第 2 組開始');
-  expect(screen.getByRole('heading').textContent).toBe(levelTitle);
+  const secondTitle = screen.getByRole('heading').textContent;
+  expect(secondTitle).not.toBe(levelTitle);
   expect(screen.getByRole('group', { name: '第 2 組' })).toBeTruthy();
   expect(screen.getByRole('group', { name: '第 1 位，共 2 位' }).textContent).toBe('第1/2位');
   for (const x of [10, 30, 50, 70, 90]) pick('左圖', x);
   await act(async () => { await vi.advanceTimersByTimeAsync(COMPETITION_FEEDBACK_MS); });
   expect(screen.getByRole('group', { name: '第 2 組' })).toBeTruthy();
+  expect([levelTitle, secondTitle]).not.toContain(screen.getByRole('heading').textContent);
   expect(screen.getByRole('group', { name: '第 2 位，共 2 位' }).textContent).toBe('第2/2位');
   expectExpanded();
   expect(screen.getByLabelText('累積分數').textContent).toBe('0');
@@ -289,7 +292,7 @@ it('競賽按各組人數進行，從設定、組間交接到排名保留全螢�
 });
 
 it('組別翻頁保留已輸入的人數，超過目前組數的設定不影響確認', async () => {
-  render(<SpotTheDifference />);
+  render(<SpotTheDifference levels={levels} />);
   await click('競賽模式');
   const groups = screen.getByRole('spinbutton', { name: '組數' });
   fireEvent.change(groups, { target: { value: '9' } });
@@ -306,7 +309,7 @@ it('組別翻頁保留已輸入的人數，超過目前組數的設定不影響�
 });
 
 it('限制組名五字，並在遊玩、交接和排行榜顯示組名', async () => {
-  render(<SpotTheDifference />);
+  render(<SpotTheDifference levels={levels} />);
   await click('競賽模式');
   for (const group of [1, 2]) {
     fireEvent.change(screen.getByRole('spinbutton', { name: `第 ${group} 組人數` }), { target: { value: '1' } });
@@ -335,7 +338,7 @@ it('限制組名五字，並在遊玩、交接和排行榜顯示組名', async (
 });
 
 async function startOnePlayer() {
-  render(<SpotTheDifference />);
+  render(<SpotTheDifference levels={levels} />);
   await click('競賽模式');
   fireEvent.change(screen.getByRole('spinbutton', { name: '組數' }), { target: { value: '1' } });
   fireEvent.change(screen.getByRole('spinbutton', { name: '第 1 組人數' }), { target: { value: '1' } });
@@ -396,7 +399,7 @@ it('只在全對時加剩餘秒數，按組平均到小數第一位並列排名'
 });
 
 it('分離相鄰答案，點在空白時只命中最近的像素', () => {
-  const shape: DifferenceMask = { width: 5, height: 1, labels: Uint8Array.of(0, 1, 0, 2, 0) };
+  const shape: DifferenceMask = { width: 5, height: 1, areas: Uint32Array.of(3, 1, 1), labels: Uint8Array.of(0, 1, 0, 2, 0) };
   expect(matchPoint(shape, { x: .5, y: .5 }, 0)).toBeUndefined();
   expect(matchPoint(shape, { x: .7, y: .5 }, 3)?.id).toBe(2);
   expect(matchPoint(shape, { x: .9, y: .5 }, 1)?.id).toBe(2);

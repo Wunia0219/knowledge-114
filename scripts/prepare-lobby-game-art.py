@@ -197,6 +197,9 @@ def prepare():
         art.save(destination, 'WEBP', quality=88, lossless=lossless, method=6)
         files.append({'file': destination.name, 'size': art.size, 'bytes': destination.stat().st_size})
 
+    with Image.open(MASTERS / 'lobby-spot-the-difference-preview-v1.png') as source:
+        export('spot-the-difference-preview-v1', source.convert('RGB').resize(THUMB_SIZE, Image.Resampling.LANCZOS))
+    export('spot-the-difference-paper-v1', ImageOps.mirror(card_paper('games')), lossless=True)
     for name, compose, version in (
         ('magic-workshop', magic_workshop, 5),
         ('side-scroller', magic_library, 1),

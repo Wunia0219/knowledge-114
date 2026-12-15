@@ -3,7 +3,7 @@ import { gamesShelfHref } from '../../components/GameReturnLink';
 import { Icon } from '../../components/Icon';
 import { Competition, CompetitionSetup, type CompetitionPlan } from './Competition';
 import { ExhibitBoard } from './ExhibitBoard';
-import { art, levels } from './levels';
+import { art, type Level } from './levels';
 import { shuffleDeck } from './rules';
 import { createSoundEffects, type SoundCue } from './sound-effects';
 import './home.css';
@@ -29,7 +29,8 @@ function setMusicVolume(track: HTMLAudioElement, target: number, duration: numbe
   return () => cancelAnimationFrame(frame);
 }
 
-function Solo({ onReturn, ...controls }: {
+function Solo({ levels, onReturn, ...controls }: {
+  levels: Level[];
   fullscreenControl: ReactNode; musicControl: ReactNode; playSound(cue: SoundCue): void; onReturn(): void;
 }) {
   const [state, setState] = useState(() => ({ deck: shuffleDeck(levels), index: 0 }));
@@ -43,7 +44,7 @@ function Solo({ onReturn, ...controls }: {
 
 type Screen = { kind: 'home' | 'solo' | 'setup' } | { kind: 'competition'; plan: CompetitionPlan };
 
-export function SpotTheDifference() {
+export function SpotTheDifference({ levels }: { levels: Level[] }) {
   const [screen, setScreen] = useState<Screen>({ kind: 'home' });
   const [fullscreenMode, setFullscreenMode] = useState<'off' | 'native' | 'expanded'>('off');
   const [soundEnabled, setSoundEnabled] = useState(true);
@@ -191,10 +192,10 @@ export function SpotTheDifference() {
           </div>
         </div>
       </main>}
-      {screen.kind === 'solo' && <Solo fullscreenControl={fullscreenControl} musicControl={musicControl} playSound={playSound} onReturn={home} />}
+      {screen.kind === 'solo' && <Solo levels={levels} fullscreenControl={fullscreenControl} musicControl={musicControl} playSound={playSound} onReturn={home} />}
       {screen.kind === 'setup' && <CompetitionSetup fullscreenControl={fullscreenControl} musicControl={musicControl}
         onReturn={home} onStart={plan => setScreen({ kind: 'competition', plan })} />}
-      {screen.kind === 'competition' && <Competition plan={screen.plan} fullscreenControl={fullscreenControl}
+      {screen.kind === 'competition' && <Competition levels={levels} plan={screen.plan} fullscreenControl={fullscreenControl}
         musicControl={musicControl} playSound={playSound} onReturn={home} />}
     </div>
   </>;
