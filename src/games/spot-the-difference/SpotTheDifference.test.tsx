@@ -2,9 +2,10 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { SpotTheDifference } from './SpotTheDifference';
+import { EXHIBIT_HISTORY_KEY } from './exhibit-deck';
 import { levels, matchPoint, type DifferenceMask } from './levels';
 import { COMPETITION_FEEDBACK_MS, COMPETITION_ROUND_MS, ROUND_FEEDBACK_MS,
-  roundScore, shuffleDeck, standings, teamResult } from './rules';
+  roundScore, standings, teamResult } from './rules';
 import hitSound from './audio/case-dialogue-blip.mp3?inline';
 import clearSound from './audio/case-confirm.mp3?inline';
 
@@ -40,6 +41,7 @@ afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
   vi.useRealTimers();
+  localStorage.clear();
   Reflect.deleteProperty(HTMLImageElement.prototype, 'decode');
   Reflect.deleteProperty(document, 'fullscreenElement');
   Reflect.deleteProperty(document, 'exitFullscreen');
@@ -89,6 +91,51 @@ it('單人模式忽略重複答案，對照圖同步標記，五處找齊後換�
   expect(screen.getByRole('heading').textContent).not.toBe(title);
   expect(screen.getByText('已找到 0／5 處差異')).toBeTruthy();
   expect(container.querySelectorAll('.spot-match')).toHaveLength(0);
+});
+
+it('從單人切到競賽及重新載入後都接續抽題，競賽設定與交接不消耗題目', async () => {
+  vi.spyOn(Math, 'random').mockReturnValue(0);
+  const saved = () => localStorage.getItem(EXHIBIT_HISTORY_KEY);
+  const first = render(<SpotTheDifference levels={levels} />);
+  await click('單人模式');
+  expect(screen.getByRole('heading', { name: levels[0].title })).toBeTruthy();
+  const afterSolo = saved();
+  await click('遊戲首頁');
+  await click('競賽模式');
+  await click('確認設定');
+  expect(saved()).toBe(afterSolo);
+  await click('第 1 組開始');
+  expect(screen.getByRole('heading', { name: levels[1].title })).toBeTruthy();
+  first.unmount();
+
+  render(<SpotTheDifference levels={levels} />);
+  await click('單人模式');
+  expect(screen.getByRole('heading', { name: levels[2].title })).toBeTruthy();
+});
+
+it('畫作解碼失敗及離場取消載入都不消耗題目，成功重試才算看過', async () => {
+  vi.spyOn(Math, 'random').mockReturnValue(0);
+  let finishDecode!: () => void;
+  const decode = vi.fn(async () => {})
+    .mockImplementationOnce(() => new Promise<void>(resolve => { finishDecode = resolve; }))
+    .mockResolvedValueOnce(undefined)
+    .mockRejectedValueOnce(new Error('decode failed'));
+  Object.defineProperty(HTMLImageElement.prototype, 'decode', { configurable: true, value: decode });
+  render(<SpotTheDifference levels={levels} />);
+
+  await click('單人模式');
+  expect(screen.getByRole('heading', { name: '準備畫作' })).toBeTruthy();
+  expect(screen.queryByRole('button', { name: '在左圖找差異' })).toBeNull();
+  await click('遊戲首頁');
+  await act(async () => { finishDecode(); });
+  expect(localStorage.getItem(EXHIBIT_HISTORY_KEY)).toBeNull();
+
+  await click('單人模式');
+  expect(screen.getByRole('alert').textContent).toContain('這幅畫還沒出現');
+  expect(localStorage.getItem(EXHIBIT_HISTORY_KEY)).toBeNull();
+  await click('再試一次');
+  expect(screen.getByRole('heading', { name: levels[0].title })).toBeTruthy();
+  expect(JSON.parse(localStorage.getItem(EXHIBIT_HISTORY_KEY)!).recent).toEqual([levels[0].id]);
 });
 
 it('大廳嘗試播放音樂，模式切換保留播放進度與暫停狀態', async () => {
@@ -403,5 +450,4 @@ it('分離相鄰答案，點在空白時只命中最近的像素', () => {
   expect(matchPoint(shape, { x: .5, y: .5 }, 0)).toBeUndefined();
   expect(matchPoint(shape, { x: .7, y: .5 }, 3)?.id).toBe(2);
   expect(matchPoint(shape, { x: .9, y: .5 }, 1)?.id).toBe(2);
-  expect(shuffleDeck(['A', 'B'], 'B', () => 0)).toEqual(['A', 'B']);
 });

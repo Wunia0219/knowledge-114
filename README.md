@@ -7,7 +7,7 @@
 使用 Node.js 24；pnpm 版本以 [package.json](package.json) 的 `packageManager` 為準。
 
 - 安裝：`pnpm install --frozen-lockfile`
-- 開發：`pnpm dev` → http://127.0.0.1:5173/
+- 開發：`pnpm dev` → http://127.0.0.1:4195/，與老師登入回呼共用固定網址。連接埠已被占用時會停止啟動，避免自動換網址。
 - 檢查：`pnpm check`、`pnpm test`、`pnpm build`
 - 建置預覽：`pnpm preview` → http://127.0.0.1:4173/
 
@@ -25,7 +25,7 @@
 
 老師工具在同一分頁開啟 Google 登入。返回網站時，[老師 API](src/worker/teacher.mjs) 向 Firebase 兌換授權碼，驗證身分與管理員名單後回到布告欄。請在 Firebase Authentication 啟用 Google 並加入教學站網域，在該專案的 Google 網頁 OAuth 用戶端加入完整的授權重新導向 URI `https://anitaguild.dev/api/teacher/callback`。本機使用 `http://127.0.0.1:4195/api/teacher/callback`。[Firebase 登入授權 URI](https://cloud.google.com/identity-platform/docs/reference/rest/v1/accounts/createAuthUri)
 
-正式站的來源網址和私有 R2 綁定由 Wrangler 設定。首次部署以 `--secrets-file` 匯入 Firebase 設定、管理員名單與獨立的簽署密鑰，後續部署沿用 Worker Secrets。本機開發可在 Git 忽略的 `.env` 設定，執行 `pnpm dev --port 4195 --strictPort`。
+正式站的來源網址和私有 R2 綁定由 Wrangler 設定。首次部署以 `--secrets-file` 匯入 Firebase 設定、管理員名單與獨立的簽署密鑰，後續部署沿用 Worker Secrets。本機開發可在 Git 忽略的 `.env` 設定，執行 `pnpm dev`。
 
 | 變數 | 用途 |
 | --- | --- |

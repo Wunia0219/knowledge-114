@@ -214,6 +214,7 @@
   box-shadow: 0 4px 0 #caac85, 0 8px 17px #51372635;
 }
 .spot-artboard { position: relative; }
+.spot-pair[aria-hidden='true'] .spot-artboard { visibility: hidden; }
 .spot-frame .spot-artboard { width: var(--print-width); }
 .spot-artboard :is(img, canvas) {
   display: block;

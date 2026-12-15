@@ -1,10 +1,10 @@
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { gamesShelfHref } from '../../components/GameReturnLink';
 import { Icon } from '../../components/Icon';
 import { Competition, CompetitionSetup, type CompetitionPlan } from './Competition';
 import { ExhibitBoard } from './ExhibitBoard';
+import { createExhibitDeck, type ExhibitDeck } from './exhibit-deck';
 import { art, type Level } from './levels';
-import { shuffleDeck } from './rules';
 import { createSoundEffects, type SoundCue } from './sound-effects';
 import './home.css';
 
@@ -25,22 +25,19 @@ function setMusicVolume(track: HTMLAudioElement, target: number, duration: numbe
   return () => cancelAnimationFrame(frame);
 }
 
-function Solo({ levels, onReturn, ...controls }: {
-  levels: Level[];
+function Solo({ deck, onReturn, ...controls }: {
+  deck: ExhibitDeck;
   fullscreenControl: ReactNode; musicControl: ReactNode; playSound(cue: SoundCue): void; onReturn(): void;
 }) {
-  const [state, setState] = useState(() => ({ deck: shuffleDeck(levels), index: 0 }));
-  const next = useCallback(() => setState(current => {
-    if (current.index + 1 < current.deck.length) return { ...current, index: current.index + 1 };
-    return { deck: shuffleDeck(levels, current.deck[current.index]), index: 0 };
-  }), []);
-  const level = state.deck[state.index];
-  return <ExhibitBoard key={level.id} level={level} {...controls} onReturn={onReturn} onComplete={next} />;
+  const [round, setRound] = useState(0);
+  const next = useCallback(() => setRound(current => current + 1), []);
+  return <ExhibitBoard key={round} deck={deck} {...controls} onReturn={onReturn} onComplete={next} />;
 }
 
 type Screen = { kind: 'home' | 'solo' | 'setup' } | { kind: 'competition'; plan: CompetitionPlan };
 
 export function SpotTheDifference({ levels }: { levels: Level[] }) {
+  const deck = useMemo(() => createExhibitDeck(levels), [levels]);
   const [screen, setScreen] = useState<Screen>({ kind: 'home' });
   const [fullscreenMode, setFullscreenMode] = useState<'off' | 'native' | 'expanded'>('off');
   const [soundEnabled, setSoundEnabled] = useState(true);
@@ -188,10 +185,10 @@ export function SpotTheDifference({ levels }: { levels: Level[] }) {
           </div>
         </div>
       </main>}
-      {screen.kind === 'solo' && <Solo levels={levels} fullscreenControl={fullscreenControl} musicControl={musicControl} playSound={playSound} onReturn={home} />}
+      {screen.kind === 'solo' && <Solo deck={deck} fullscreenControl={fullscreenControl} musicControl={musicControl} playSound={playSound} onReturn={home} />}
       {screen.kind === 'setup' && <CompetitionSetup fullscreenControl={fullscreenControl} musicControl={musicControl}
         onReturn={home} onStart={plan => setScreen({ kind: 'competition', plan })} />}
-      {screen.kind === 'competition' && <Competition levels={levels} plan={screen.plan} fullscreenControl={fullscreenControl}
+      {screen.kind === 'competition' && <Competition deck={deck} plan={screen.plan} fullscreenControl={fullscreenControl}
         musicControl={musicControl} playSound={playSound} onReturn={home} />}
     </div>
   </>;

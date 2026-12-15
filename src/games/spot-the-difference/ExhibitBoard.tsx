@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties, type MouseEvent, type KeyboardEvent, type ReactNode } from 'react';
 import { Icon } from '../../components/Icon';
+import type { ExhibitDeck } from './exhibit-deck';
 import { loadMask, matchPoint, type DifferenceMask, type Level, type Match, type Point } from './levels';
 import { COMPETITION_FEEDBACK_MS, COMPETITION_ROUND_MS, DIFFERENCES, HIT_POINTS, MISS_SECONDS,
   ROUND_FEEDBACK_MS, roundScore, secondsLeft, type Score } from './rules';
@@ -110,16 +111,26 @@ type ReadyRound = {
 };
 type Round = { phase: 'loading' | 'error' } | ReadyRound;
 interface ExhibitBoardProps {
-  level: Level;
+  deck: ExhibitDeck;
+  seenInMatch?: ReadonlySet<string>;
   competition?: { group: number; name?: string; player: number; players: number };
   fullscreenControl: ReactNode;
   musicControl: ReactNode;
   playSound(cue: SoundCue): void;
   onReturn(): void;
-  onComplete(score: Score): void;
+  onComplete(score: Score, id: string): void;
 }
 
-export function ExhibitBoard({ level, competition, fullscreenControl, musicControl, playSound, onReturn, onComplete }: ExhibitBoardProps) {
+export function ExhibitBoard(props: ExhibitBoardProps) {
+  const [level, setLevel] = useState(() => props.deck.preview(props.seenInMatch));
+  return <RoundBoard key={level.id} {...props} level={level} onReplace={setLevel} />;
+}
+
+function RoundBoard({ level, deck, seenInMatch, competition, fullscreenControl, musicControl,
+  playSound, onReturn, onComplete, onReplace }: ExhibitBoardProps & {
+  level: Level;
+  onReplace(next: Level): void;
+}) {
   const stage = useRef<HTMLDivElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const maskRef = useRef<DifferenceMask | null>(null);
@@ -129,6 +140,7 @@ export function ExhibitBoard({ level, competition, fullscreenControl, musicContr
   const timed = Boolean(competition);
   const resolved = round.phase === 'cleared' || round.phase === 'timeout';
   const playable = round.phase === 'playing';
+  const ready = playable || resolved;
   const found = 'found' in round ? round.found : [];
   const message = 'message' in round ? round.message : '';
   const feedback = 'feedback' in round ? round.feedback : undefined;
@@ -150,12 +162,18 @@ export function ExhibitBoard({ level, competition, fullscreenControl, musicContr
     const changes = new Image();
     changes.src = level.panels[1];
     void Promise.all([loadMask(level, signal), left.decode(), changes.decode()])
-      .then(([mask]) => {
+      .then(async ([mask]) => {
         if (signal.aborted) return;
         const ctx = right.getContext('2d');
         if (!ctx) throw new Error('無法還原畫作');
         ctx.drawImage(left, 0, 0);
         ctx.drawImage(changes, 0, 0);
+        const replacement = await deck.reveal(level.id, seenInMatch, signal);
+        if (signal.aborted) return;
+        if (replacement) {
+          onReplace(replacement);
+          return;
+        }
         maskRef.current = mask;
         setRound({
           phase: 'playing', deadline: timed ? Date.now() + COMPETITION_ROUND_MS : null,
@@ -166,7 +184,7 @@ export function ExhibitBoard({ level, competition, fullscreenControl, musicContr
       })
       .catch(() => { if (!signal.aborted) setRound({ phase: 'error' }); });
     return () => { controller.abort(); maskRef.current = null; };
-  }, [attempt, level, timed]);
+  }, [attempt, deck, level, onReplace, seenInMatch, timed]);
 
   useEffect(() => {
     if (deadline === null) return;
@@ -187,9 +205,9 @@ export function ExhibitBoard({ level, competition, fullscreenControl, musicContr
   useEffect(() => {
     if (!resolved) return;
     const result = roundScore(found.length, timed ? clock : 0);
-    const next = window.setTimeout(() => onComplete(result), timed ? COMPETITION_FEEDBACK_MS : ROUND_FEEDBACK_MS);
+    const next = window.setTimeout(() => onComplete(result, level.id), timed ? COMPETITION_FEEDBACK_MS : ROUND_FEEDBACK_MS);
     return () => window.clearTimeout(next);
-  }, [resolved, onComplete, clock, found.length, timed]);
+  }, [resolved, onComplete, clock, found.length, level.id, timed]);
 
   function guess(side: number, point: Point, radius: number, stamp?: Stamp) {
     const mask = maskRef.current;
@@ -249,11 +267,11 @@ export function ExhibitBoard({ level, competition, fullscreenControl, musicContr
         {timed && <ScoreCounter {...score} />}
       </div>
       <div className="spot-title-row">
-        <h1 ref={heading} tabIndex={-1} id="spot-round-title">{level.title}</h1>
+        <h1 ref={heading} tabIndex={-1} id="spot-round-title">{ready ? level.title : '準備畫作'}</h1>
       </div>
       <div className="spot-toolbar-end">
         {timed && <time className="spot-round-timer" dateTime={`PT${clock}S`} title="剩餘時間"
-          aria-label={playable || resolved ? `剩餘 ${clock} 秒` : '準備計時'}>
+          aria-label={ready ? `剩餘 ${clock} 秒` : '準備計時'}>
           <span key={feedback?.sequence} className={feedback?.kind === 'miss' ? 'spot-clock-shake' : undefined}>{timeLabel}</span>
         </time>}
         <div className="spot-toolbar-actions">
@@ -272,7 +290,8 @@ export function ExhibitBoard({ level, competition, fullscreenControl, musicContr
           ? <strong className="spot-round-group-name" aria-hidden="true">{competition.name}</strong>
           : <><span aria-hidden="true">第</span><strong aria-hidden="true">{competition.group}</strong><span aria-hidden="true">組</span></>}
       </div>}
-      <div key={attempt} className="spot-pair" role="group" aria-label={`《${level.title}》左右比對`}>
+      <div key={attempt} className="spot-pair" role="group" aria-label={`《${level.title}》左右比對`}
+        aria-hidden={!ready || undefined}>
         {sides.map((label, side) => <figure key={label}>
           <div className="spot-frame"><Painting {...painting} side={side} /></div>
         </figure>)}
