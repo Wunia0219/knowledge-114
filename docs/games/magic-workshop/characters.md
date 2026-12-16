@@ -1,16 +1,16 @@
-# 暮光森林角色圖鑑
+# 魔法工坊角色圖鑑
 
-[世界觀](README.md) · [美術來源與重建](art/README.md)
+[遊戲設計](design.md) · [場景美術與素材來源](art.md)
 
 ## 角色速覽
 
 | 米洛 | 露米 | 奧利 |
 | --- | --- | --- |
-| <img src="../../assets/images/magic-workshop/display/apprentice-v2.webp" width="160" alt="米洛現役造型"> | <img src="../../assets/images/magic-workshop/display/visitor-rabbit-dew-v2.webp" width="160" alt="露米現役造型"> | <img src="../../assets/images/magic-workshop/display/visitor-deer-post-v4.webp" width="160" alt="奧利現役造型"> |
+| <img src="../../../assets/images/magic-workshop/display/apprentice-v2.webp" width="160" alt="米洛現役造型"> | <img src="../../../assets/images/magic-workshop/display/visitor-rabbit-dew-v2.webp" width="160" alt="露米現役造型"> | <img src="../../../assets/images/magic-workshop/display/visitor-deer-post-v4.webp" width="160" alt="奧利現役造型"> |
 
 | 諾爾 | 菲恩 | 布諾 |
 | --- | --- | --- |
-| <img src="../../assets/images/magic-workshop/display/visitor-owl-keeper-v1.webp" width="160" alt="諾爾現役造型"> | <img src="../../assets/images/magic-workshop/display/forest-visitor-v3.webp" width="160" alt="菲恩現役造型"> | <img src="../../assets/images/magic-workshop/display/visitor-bear-artisan-v2.webp" width="160" alt="布諾現役造型"> |
+| <img src="../../../assets/images/magic-workshop/display/visitor-owl-keeper-v1.webp" width="160" alt="諾爾現役造型"> | <img src="../../../assets/images/magic-workshop/display/forest-visitor-v3.webp" width="160" alt="菲恩現役造型"> | <img src="../../../assets/images/magic-workshop/display/visitor-bear-artisan-v2.webp" width="160" alt="布諾現役造型"> |
 
 ## 身分與口吻
 
@@ -25,7 +25,7 @@
 
 ## 角色故事與內在動機
 
-以下是共用人物設定，供後續故事與台詞取用；背景經歷不代表已做成任務。角色在工坊的短對話只露出當下需要的一小部分，完整台詞仍以 [story.ts](../../src/games/magic-workshop/story.ts) 為準。
+以下是工坊居民的背景，可用於設計本遊戲的委託與對話。已實作的完整台詞見 [story.ts](../../../src/games/magic-workshop/story.ts)。
 
 ### 米洛：想成為值得託付的人
 
@@ -88,7 +88,7 @@
 
 其他配對可從具體委託發展，不把這張表當成固定組隊。居民可以不同意、婉拒與道歉；關係透過下一次行動改變，不靠一句大道理解決。
 
-## 寫進遊戲時的分寸
+## 工坊委託與對話
 
 - 先讓角色有眼前的需要，再用一個動作或小物透露背景。例如布諾先問是否保留刻痕，不在接單時重述整段往事。
 - 每次委託讓居民自己完成一部分工作，玩家的幫助才有具體位置；不把所有人寫成離開玩家就無能為力。
@@ -98,7 +98,7 @@
 
 ## 同場角色尺度
 
-角色在同一地面深度並排時，以奧利的自然站姿輪廓為 1.00 校準視覺身高；帽沿、耳尖、羽角、提燈、披風與魔法光暈不拿來決定縮放。這是跨遊戲的畫面比例基準，不是角色的公分身高；遠近透視仍由場景座標調整。各角色有頭身與體型差異，但不把任何居民畫成另一位的巨人或矮人。
+工坊角色在同一地面深度並排時，以奧利的自然站姿輪廓為 1.00 校準視覺身高。帽沿、耳尖、羽角、提燈、披風與魔法光暈不計入比例。遠近透視由場景座標調整。
 
 | 角色 | 同深度視覺身高 | 造型差異 |
 | --- | ---: | --- |
@@ -117,53 +117,51 @@
 
 栗棕捲髮、淡紫星飾巫師帽、青綠上衣、梅紫披風、棕靴與小瓶。
 
-[造型母圖](art/characters/milo/apprentice-v2.png) · [感謝表情原圖](art/characters/milo/apprentice-celebrate-v1.png) · [造型來源紀錄](art/manifests/manifest.json)
-
-橫向遊戲的 Q 版空手造型：[核准母圖](art/characters/milo/milo-platformer-master-v1.png) · [跑跳動畫來源與規格](art/side-scroller/manifests/sprites-manifest.json)。採右向側視與 Kenney 素材包的粗輪廓；本遊戲不攜帶小瓶，共用身分不變。
+[造型母圖](../../world/art/characters/milo/apprentice-v2.png) · [感謝表情原圖](../../world/art/characters/milo/apprentice-celebrate-v1.png) · [造型來源紀錄](../../world/art/manifests/manifest.json)
 
 ### 露米（lumi）
 
 米色兔子、花飾草帽、桃色上衣、藍色吊帶褲；葉片與玻璃露珠罐。
 
-[造型母圖](art/characters/lumi/visitor-rabbit-dew-v2.png) · [感謝表情原圖](art/characters/lumi/visitor-rabbit-happy-v1.png) · [造型來源紀錄](art/manifests/batch-2-manifest.json)
+[造型母圖](../../world/art/characters/lumi/visitor-rabbit-dew-v2.png) · [感謝表情原圖](../../world/art/characters/lumi/visitor-rabbit-happy-v1.png) · [造型來源紀錄](../../world/art/manifests/batch-2-manifest.json)
 
-其他姿勢：[正視修正原圖](art/characters/lumi/guest-rabbit-front-gaze-v2.png) · [六幀步態母圖](art/characters/lumi/guest-rabbit-walk-v1.png)
+其他姿勢：[正視修正原圖](../../world/art/characters/lumi/guest-rabbit-front-gaze-v2.png) · [六幀步態母圖](../../world/art/characters/lumi/guest-rabbit-walk-v1.png)
 
 ### 奧利（oli）
 
 無角小鹿、紅郵帽、芥黃上衣、米白背心、紅郵袋與信封；勿依鹿的印象自行加角。
 
-[造型母圖](art/characters/oli/visitor-deer-post-v4.png) · [感謝表情原圖](art/characters/oli/visitor-deer-happy-v1.png) · [造型來源紀錄](art/manifests/batch-2-manifest.json)
+[造型母圖](../../world/art/characters/oli/visitor-deer-post-v4.png) · [感謝表情原圖](../../world/art/characters/oli/visitor-deer-happy-v1.png) · [造型來源紀錄](../../world/art/manifests/batch-2-manifest.json)
 
-其他姿勢：[六幀步態母圖](art/characters/oli/guest-deer-walk-v1.png)
+其他姿勢：[六幀步態母圖](../../world/art/characters/oli/guest-deer-walk-v1.png)
 
 ### 諾爾（noel）
 
 棕／米白羽毛、圓眼鏡、梅紫圍巾、青綠外套與黃銅提燈。
 
-[造型母圖](art/characters/noel/visitor-owl-keeper-v1.png) · [感謝表情原圖](art/characters/noel/visitor-owl-happy-v1.png) · [造型來源紀錄](art/manifests/batch-2-manifest.json)
+[造型母圖](../../world/art/characters/noel/visitor-owl-keeper-v1.png) · [感謝表情原圖](../../world/art/characters/noel/visitor-owl-happy-v1.png) · [造型來源紀錄](../../world/art/manifests/batch-2-manifest.json)
 
-其他姿勢：[正視修正原圖](art/characters/noel/guest-owl-front-gaze-v2.png) · [六幀步態母圖](art/characters/noel/guest-owl-walk-v1.png)
+其他姿勢：[正視修正原圖](../../world/art/characters/noel/guest-owl-front-gaze-v2.png) · [六幀步態母圖](../../world/art/characters/noel/guest-owl-walk-v1.png)
 
 ### 菲恩（finn）
 
 赤褐／米白狐狸、綠披肩、淡紫圍巾、草藥籃與側背包；保留完整尾巴。
 
-[造型母圖](art/characters/finn/forest-visitor-v3.png) · [感謝表情原圖](art/characters/finn/visitor-fox-happy-v1.png) · [造型來源紀錄](art/manifests/manifest.json)
+[造型母圖](../../world/art/characters/finn/forest-visitor-v3.png) · [感謝表情原圖](../../world/art/characters/finn/visitor-fox-happy-v1.png) · [造型來源紀錄](../../world/art/manifests/manifest.json)
 
-其他姿勢：[正視修正原圖](art/characters/finn/guest-fox-front-gaze-v2.png) · [六幀步態母圖](art/characters/finn/guest-fox-walk-v1.png)
+其他姿勢：[正視修正原圖](../../world/art/characters/finn/guest-fox-front-gaze-v2.png) · [六幀步態母圖](../../world/art/characters/finn/guest-fox-walk-v1.png)
 
 ### 布諾（bruno）
 
 棕熊、額上護目鏡、青綠上衣、紫圍巾、棕皮工作圍裙與工具口袋，手持暖光提燈；穩重圓厚的身形。
 
-[造型母圖](art/characters/bruno/visitor-bear-artisan-v2.png) · [感謝表情原圖](art/characters/bruno/visitor-bear-happy-v1.png) · [造型來源紀錄](art/manifests/batch-2-manifest.json)
+[造型母圖](../../world/art/characters/bruno/visitor-bear-artisan-v2.png) · [感謝表情原圖](../../world/art/characters/bruno/visitor-bear-happy-v1.png) · [造型來源紀錄](../../world/art/manifests/batch-2-manifest.json)
 
-其他姿勢：[六幀步態母圖](art/characters/bruno/guest-bear-walk-v1.png)
+其他姿勢：[六幀步態母圖](../../world/art/characters/bruno/guest-bear-walk-v1.png)
 
 ## 使用順序
 
 1. 先讀身分與口吻，再看造型母圖；不以姿勢修正版覆蓋人物身分。
-2. 感謝表情來源見 [reactions](art/manifests/reactions-manifest.json)，客人動作見 [步態](art/manifests/guest-animation-manifest.json) 與 [正視修正](art/manifests/guest-gaze-manifest.json)。
-3. 實際載入、縮放與角色順序見 [art.ts](../../src/games/magic-workshop/art.ts)；工坊出場順序不是所有遊戲必守的故事規則。
-4. 新姿勢先定義格位、錨點、安全留白，原圖與每個切出幀皆須驗收；完整規範見 [AGENTS](../../AGENTS.md)。
+2. 感謝表情來源見 [reactions](../../world/art/manifests/reactions-manifest.json)，客人動作見 [步態](../../world/art/manifests/guest-animation-manifest.json) 與 [正視修正](../../world/art/manifests/guest-gaze-manifest.json)。
+3. 工坊的實際載入、縮放與角色出場順序見 [art.ts](../../../src/games/magic-workshop/art.ts)。
+4. 新姿勢先定義格位、錨點、安全留白，原圖與每個切出幀皆須驗收；完整規範見 [AGENTS](../../../AGENTS.md)。

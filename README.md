@@ -46,4 +46,4 @@ GitHub Pages 的公開教學內容可獨立部署，教材下載與老師登入�
 
 ## 文件
 
-[專案導覽與分類](docs/README.md) · [暮光森林世界觀](docs/world/README.md) · [角色圖鑑與母圖](docs/world/characters.md) · [工作指引](AGENTS.md)
+[專案導覽與分類](docs/README.md) · [遊戲與教學內容](docs/games/README.md) · [工作指引](AGENTS.md)

@@ -22,6 +22,7 @@
 - 線索 desc 只寫一行結論；道具欄最多 12 格。任何解題資訊都要能再次點擊讀取。
 - 回饋不透露錯誤格數／類別，避免逐格試答案；密碼由多來源資訊推理，不直接截取單一數字。
 - 拖曳按完整 hit box 排版；pickOrder 決定上層，組裝需支援兩個拖曳方向。
+- 放大鏡與拖曳手勢的原稿和輸出見 [偵探圖示清單](../../world/art/manifests/detective-icons-manifest.json)，由 [prepare-detective-icons.py](../../../scripts/prepare-detective-icons.py) 加工。
 - 多結局由最嚴格條件先判；accuseMinClues 與按鈕鎖定門檻一致，misjudgeLimit 控制誤判結案。
 - 場景先載首幕，其餘按需載入；任何繞過 transitionTo 的顯示路徑也須等待圖片。
 - 驗收重點包括直接進入案件、長對話、線索再次閱讀、熱點遮擋、雙向拖曳、讀檔失敗時禁止寫入、離場後接續與重新開始。

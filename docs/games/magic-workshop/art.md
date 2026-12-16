@@ -1,6 +1,6 @@
 # 魔法工坊｜場景美術
 
-先讀 [共用世界觀](../../world/README.md) 與 [角色圖鑑](../../world/characters.md)。共用造型、配色、原圖與製作清單只維護在 [世界美術庫](../../world/art/README.md)；本文件只記工坊專屬的構圖與表現。
+[遊戲設計](design.md) · [工坊角色造型與原圖](characters.md)
 
 ## 場景與材質
 
@@ -28,6 +28,18 @@
 
 背景／遠景 → 訂單與進度 → 桌面 → 接觸陰影與環境光 → 角色及泉／釜 → 瓶後壁、液體、瓶前高光與數字 → 拖曳瓶、水流與焦點 → 對話、教學手勢與過關效果。角色與前景依櫃檯遮罩配置；光影不能壓暗關鍵資訊。
 
-## 產製與驗收入口
+## 素材來源與重建
 
-[美術庫](../../world/art/README.md#製作清單與重建) 列出原稿、固定格規格、提示與重建腳本。先確認現役版本再產製，沿用角色物種、衣物、道具與比例。新增圖片及動畫幀遵循 [AGENTS 素材邊界](../../../AGENTS.md)，完整原圖與每個切出幀都要檢查；不得用裁切掩蓋碰線或跨格。實機操作驗收見 [遊戲驗收範圍](design.md#驗收範圍)。
+工坊的[背景與道具原稿](../../world/art/workshop/)和[素材來源清單](../../world/art/manifests/)保留尺寸、格位及生成提示。現役工作台、石泉及回收釜的載入設定見 [play-scene.ts](../../../src/games/magic-workshop/play-scene.ts) 與 [rustic-art.ts](../../../src/games/magic-workshop/rustic-art.ts)。
+
+安裝 Pillow 後，可在專案根目錄執行相應的 Python 腳本。[來源路徑模組](../../../scripts/workshop_art_paths.py)解析原稿，WebP 輸出至 [display](../../../assets/images/magic-workshop/display/)。
+
+| 加工項目 | 腳本 |
+| --- | --- |
+| 角色、感謝表情與初期道具 | [prepare-magic-workshop-art.py](../../../scripts/prepare-magic-workshop-art.py) |
+| 客人步態 | [prepare-workshop-guests.py](../../../scripts/prepare-workshop-guests.py) |
+| 客人正視修正 | [prepare-workshop-gaze.py](../../../scripts/prepare-workshop-gaze.py) |
+| 石泉、回收釜與見習筆記 | [prepare-workshop-rustic.py](../../../scripts/prepare-workshop-rustic.py) |
+| 介面素材表與水流 | [prepare-workshop-ui.py](../../../scripts/prepare-workshop-ui.py) |
+
+新增圖片及動畫幀依 [AGENTS 素材邊界](../../../AGENTS.md#修改邊界)檢查完整原圖與切出幀。實機操作驗收見 [遊戲驗收範圍](design.md#驗收範圍)。
