@@ -2,12 +2,14 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { GameReturnLink } from '../../components/GameReturnLink';
 import { Icon } from '../../components/Icon';
 import {
-  actInMatch, assetRoot, availableMoves, creatureArt, creatures, elementNames, equipMove,
-  readLoadouts, rivalMove, saveLoadouts, startMatch, struggle,
+  actInMatch, assetRoot, availableMoves, creatureArt, creatures, elementNames, equipMove, forestBoss,
+  readLoadouts, readStarter, rivalFor, rivalMove, saveLoadouts, saveStarter, startMatch, struggle,
   type Creature, type Element, type Match, type Move, type Side,
 } from './rules';
 import { mountDuelScene } from './scene';
 
+type View = 'lobby' | 'bag' | 'boss' | 'versus';
+const backdrop = { backgroundImage: `url("${assetRoot}creek-arena-v1.webp")` };
 const sides = ['player', 'rival'] as const;
 const elementIcons: Record<Element, string> = {
   water: 'M12 3c2 4 6 8 6 12a6 6 0 1 1-12 0c0-4 4-8 6-12Z M9 15c0 2 1 3 3 3',
@@ -27,12 +29,12 @@ function TypeTag({ element }: { element: Element }) {
   return <span className="duel-type" data-element={element}>{elementNames[element]}{element === 'neutral' ? '' : '系'}</span>;
 }
 
-function Health({ match, side }: { match: Match; side: Side }) {
+function Health({ match, side, label }: { match: Match; side: Side; label: string }) {
   const { creature, hp, guarded } = match[side];
   return <div className="duel-health" data-side={side}>
     <div className="duel-health-row">
       <img src={creatureArt(creature, 'portrait')} alt="" width="40" height="40" />
-      <div><small>{side === 'player' ? '我方' : '對手'}{guarded && ' · 固守中'}</small><strong>{creature.name}</strong></div>
+      <div><small>{label}{guarded && ' · 固守中'}</small><strong>{creature.name}</strong></div>
       <TypeTag element={creature.element} />
     </div>
     <div className="duel-hp">
@@ -41,12 +43,12 @@ function Health({ match, side }: { match: Match; side: Side }) {
         aria-valuenow={hp} aria-valuemin={0} aria-valuemax={creature.hp}>
         <div className="duel-hp-fill" data-low={hp / creature.hp <= .28} style={{ width: hp / creature.hp * 100 + '%' }} />
       </div>
+      <span className="duel-hp-value">{hp}<span>/{creature.hp}</span></span>
     </div>
-    <span className="duel-hp-value">{hp} <span>/ {creature.hp}</span></span>
   </div>;
 }
 
-function Arena({ match, preparing }: { match: Match; preparing: boolean }) {
+function Arena({ match, preview }: { match: Match; preview: boolean }) {
   const host = useRef<HTMLDivElement>(null);
   const current = useRef(match);
   const updateScene = useRef<() => void>(undefined);
@@ -63,7 +65,7 @@ function Arena({ match, preparing }: { match: Match; preparing: boolean }) {
     return () => { updateScene.current = undefined; controller.abort(); };
   }, []);
 
-  return <section className="duel-arena" aria-label="溪畔戰鬥場" style={{ backgroundImage: `url("${assetRoot}creek-arena-v1.webp")` }}>
+  return <section className="duel-arena" aria-label="溪畔戰鬥場" data-boss={!preview} style={backdrop}>
     {!ready && <div className="duel-fallback" aria-hidden="true">{sides.map(side => {
       const { creature, hp, guarded } = match[side];
       const motion = match.moment?.move.kind === 'attack' ? (match.moment.side === side ? 'lunge' : 'hit') : 'idle';
@@ -73,13 +75,12 @@ function Arena({ match, preparing }: { match: Match; preparing: boolean }) {
         </div>
       </div>;
     })}</div>}
-    <div ref={host} className="duel-pixi" aria-hidden="true" />
+    <div ref={host} className="duel-pixi" data-ready={ready} aria-hidden="true" />
     <div className="duel-scoreboard">
-      <Health match={match} side="player" />
-      <span className="duel-round">{preparing ? 'VS' : `第 ${match.turn} 回合`}</span>
-      <Health match={match} side="rival" />
+      <Health match={match} side="player" label={preview ? '玩家一' : '我方'} />
+      <span className="duel-round">{preview ? '競技預覽' : `第 ${match.turn} 回合`}</span>
+      <Health match={match} side="rival" label={preview ? '玩家二' : 'Boss'} />
     </div>
-    <div className="duel-location"><span aria-hidden="true" /> 溪畔空地</div>
   </section>;
 }
 
@@ -94,14 +95,14 @@ function MoveInfo({ move, remaining }: { move: Move; remaining?: number }) {
   </>;
 }
 
-function Backpack({ creature, selectedSlot, equipped, changeCreature, equip, start }: {
+function Backpack({ creature, selectedSlot, equipped, changeCreature, equip, done }: {
   creature: Creature; selectedSlot: number; equipped: string[];
-  changeCreature: (creature: Creature) => void; equip: (id: string) => void; start: () => void;
+  changeCreature: (creature: Creature) => void; equip: (id: string) => void; done: () => void;
 }) {
-  return <aside className="duel-sidebar duel-backpack" id="duel-panel" aria-labelledby="duel-bag-title">
+  return <aside className="duel-sidebar duel-backpack" aria-labelledby="duel-bag-title">
     <header className="duel-panel-heading">
       <span className="duel-heading-icon"><Icon name="folder" /></span>
-      <h2 id="duel-bag-title">戰前背包</h2>
+      <h2 id="duel-bag-title">背包</h2>
     </header>
     <div className="duel-bag-content">
       <h3 id="duel-starter-label">出戰精靈</h3>
@@ -126,22 +127,24 @@ function Backpack({ creature, selectedSlot, equipped, changeCreature, equip, sta
       </div>
     </div>
     <footer className="duel-panel-footer">
-      <button className="duel-primary" type="button" onClick={start}>開始練習戰 <Icon name="arrow" /></button>
+      <button className="duel-primary" type="button" onClick={done}>完成配招 <Icon name="arrow" /></button>
     </footer>
   </aside>;
 }
 
-function BattleLog({ match, rematch, back }: { match: Match; rematch: () => void; back: () => void }) {
+function BattleLog({ match, close }: { match: Match; close: () => void }) {
   const perPage = 3;
   const newest = match.log[0];
   const [selection, setSelection] = useState({ index: 0, newest });
+  const closeButton = useRef<HTMLButtonElement>(null);
   const index = selection.newest === newest ? selection.index : 0;
   const pages = Math.ceil(match.log.length / perPage);
-  const result = match.phase === 'win' ? '練習戰勝利！' : match.phase === 'loss' ? '練習戰落敗' : undefined;
-  return <aside className="duel-sidebar" id="duel-panel" aria-labelledby="duel-log-title">
-    <header className="duel-panel-heading">
-      <span className="duel-heading-icon"><Icon name="book" /></span>
-      <div><h2 id="duel-log-title">戰鬥紀錄</h2><p role="status">{result ?? '最新行動在上方'}</p></div>
+  useLayoutEffect(() => { closeButton.current?.focus({ preventScroll: true }); }, []);
+
+  return <aside className="duel-battle-log" id="duel-battle-log" aria-labelledby="duel-log-title">
+    <header>
+      <h2 id="duel-log-title">戰鬥紀錄</h2>
+      <button ref={closeButton} className="duel-log-close" type="button" onClick={close}>收起</button>
     </header>
     <ol className="duel-log-list" aria-label="回合行動" data-newest={index === 0}>
       {match.log.slice(index * perPage, (index + 1) * perPage).map(entry => <li key={entry.id}>{entry.text}</li>)}
@@ -153,132 +156,216 @@ function BattleLog({ match, rematch, back }: { match: Match; rematch: () => void
       <button type="button" aria-label="較早的戰鬥紀錄" disabled={index + 1 === pages}
         onClick={() => setSelection({ index: index + 1, newest })}><Icon name="chevronRight" /></button>
     </nav>}
-    <footer className="duel-panel-footer duel-result-actions">
-      {result && <button type="button" className="duel-primary" onClick={rematch}>再戰一場 <Icon name="restart" /></button>}
-      <button type="button" className="duel-secondary" onClick={back}>{result ? '回戰前背包' : '結束練習・回背包'}</button>
-    </footer>
   </aside>;
 }
 
-export function CreatureDuel() {
-  const [creature, setCreature] = useState(creatures[0]);
-  const [loadouts, setLoadouts] = useState(readLoadouts);
-  const [selectedSlot, setSelectedSlot] = useState(0);
-  const [match, setMatch] = useState<Match>();
+const lobbyEntries = [
+  { view: 'bag', label: '背包', description: '選擇出戰精靈與四個技能', icon: 'folder' },
+  { view: 'boss', label: 'Boss 戰', description: `挑戰${forestBoss.name}`, icon: 'spark' },
+  { view: 'versus', label: '競技', description: '預覽好友對戰場地', icon: 'people' },
+] as const;
+
+function DuelLobby({ creature, open }: { creature: Creature; open: (view: View) => void }) {
+  return <main className="duel-lobby" aria-labelledby="duel-lobby-title" style={backdrop}>
+      <div className="duel-lobby-exit"><GameReturnLink /></div>
+      <div className="duel-lobby-intro">
+        <h1 id="duel-lobby-title" tabIndex={-1}>對戰大廳</h1>
+        <div className="duel-lobby-starter">
+          <img src={creatureArt(creature, 'portrait')} alt="" width="36" height="36" />
+          <span><small>出戰精靈</small><strong>{creature.name}</strong></span>
+          <TypeTag element={creature.element} />
+        </div>
+      </div>
+      <img className="duel-lobby-companion" src={creatureArt(creature, 'battle')} alt="" width="512" height="512" />
+      <nav className="duel-lobby-menu" aria-label="對戰大廳選單">
+        {lobbyEntries.map(({ view, label, description, icon }) => <button key={view} type="button" data-view={view}
+          aria-label={label} aria-describedby={`duel-lobby-${view}`} onClick={() => open(view)}>
+          <span className="duel-lobby-icon"><Icon name={icon} /></span>
+          <span className="duel-lobby-card-copy"><strong>{label}</strong><small id={`duel-lobby-${view}`}>{description}</small></span>
+          <Icon name="chevronRight" className="duel-lobby-arrow" />
+        </button>)}
+      </nav>
+    </main>;
+}
+
+function SkillSlots({ moves, pp, selected, locked, choose }: {
+  moves: Move[]; pp?: Match['player']['pp']; selected?: number; locked?: boolean;
+  choose: (move: Move, index: number) => void;
+}) {
+  return <div className="duel-slots">
+    {moves.map((move, index) => {
+      const remaining = move !== struggle ? (pp?.[move.id] ?? move.pp) : undefined;
+      const unavailable = locked || remaining === 0;
+      return <button type="button" key={index} aria-pressed={selected === undefined ? undefined : selected === index}
+        data-element={move.element} aria-disabled={unavailable || undefined}
+        aria-label={`${index + 1}，${move.name}${pp && remaining !== undefined ? `，PP ${remaining}/${move.pp}` : ''}`}
+        title={move.description} onClick={() => { if (!unavailable) choose(move, index); }}>
+        <span className="duel-key">{index + 1}</span>
+        <MoveInfo move={move} remaining={remaining} />
+      </button>;
+    })}
+  </div>;
+}
+
+function BackpackView({ creature, moves, changeCreature, save, back }: {
+  creature: Creature; moves: Move[]; changeCreature: (creature: Creature) => void;
+  save: (slot: number, id: string) => void; back: () => void;
+}) {
+  const [slot, setSlot] = useState(0);
   const [notice, setNotice] = useState('');
-  const [panelOpen, setPanelOpen] = useState(false);
-  const field = useRef<HTMLDivElement>(null);
-  const commandHeading = useRef<HTMLHeadingElement>(null);
-  const focusCommands = useRef(false);
-  const equipped = loadouts[creature.id];
-  const moves = equipped.map(id => creature.moves.find(move => move.id === id)!);
-  const scene = match ?? startMatch(creature, moves);
-  const phase = match?.phase;
-  const exhausted = Boolean(match && availableMoves(match.player)[0] === struggle);
+  return <main className="duel-layout" aria-labelledby="duel-bag-title">
+      <div className="duel-field">
+        <section className="duel-arena duel-bag-preview" aria-label="出戰精靈預覽" style={backdrop}>
+          <div className="duel-preview-label"><strong>{creature.name}</strong><TypeTag element={creature.element} /></div>
+          <img src={creatureArt(creature, 'battle')} alt="" width="512" height="512" />
+        </section>
+        <section className="duel-commands" aria-labelledby="duel-commands-title">
+          <header><h2 id="duel-commands-title" tabIndex={-1}>已裝備技能</h2><span>選欄位，再從技能庫換招</span></header>
+          <SkillSlots moves={moves} selected={slot} choose={(_move, index) => { setSlot(index); setNotice(''); }} />
+          <p className="duel-battle-status" aria-live="polite">{notice}</p>
+        </section>
+      </div>
+      <Backpack creature={creature} selectedSlot={slot} equipped={moves.map(move => move.id)} done={back}
+        changeCreature={option => { changeCreature(option); setSlot(0); setNotice(''); }}
+        equip={id => { save(slot, id); setNotice(`欄位 ${slot + 1}已裝備${creature.moves.find(move => move.id === id)!.name}。`); }} />
+    </main>;
+}
+
+function BattleView({ creature, moves, preview, back }: {
+  creature: Creature; moves: Move[]; preview: boolean; back: () => void;
+}) {
+  const opponent = preview ? rivalFor(creature) : forestBoss;
+  const [match, setMatch] = useState(() => startMatch(creature, moves, opponent));
+  const [logOpen, setLogOpen] = useState(false);
+  const logToggle = useRef<HTMLButtonElement>(null);
+  const exitButton = useRef<HTMLButtonElement>(null);
+  const skillArea = useRef<HTMLDivElement>(null);
+  const focusSkills = useRef(!preview);
+  const { phase } = match;
 
   useEffect(() => {
-    if (phase !== 'rival') return;
+    if (preview || phase !== 'rival') return;
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const timer = window.setTimeout(() => {
-      setMatch(current => current?.phase === 'rival' ? actInMatch(current, 'rival', rivalMove(current).id) : current);
+      setMatch(current => actInMatch(current, 'rival', rivalMove(current).id));
     }, reducedMotion ? 170 : 600);
     return () => window.clearTimeout(timer);
-  }, [phase]);
+  }, [phase, preview]);
 
   useEffect(() => {
-    if (phase === undefined) return;
+    if (preview || logOpen) return;
     function useShortcut(event: KeyboardEvent) {
       if (event.repeat || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || !/^[1-4]$/.test(event.key)) return;
-      if (!field.current || getComputedStyle(field.current).display === 'none') return;
       const slot = Number(event.key) - 1;
       setMatch(current => {
-        if (current?.phase !== 'player') return current;
-        const fallback = availableMoves(current.player)[0] === struggle;
-        const move = fallback && slot === 0 ? struggle : current.player.moves[slot];
-        return actInMatch(current, 'player', move.id);
+        if (current.phase !== 'player') return current;
+        const slots = availableMoves(current.player)[0] === struggle ? [struggle] : current.player.moves;
+        const move = slots[slot];
+        return move ? actInMatch(current, 'player', move.id) : current;
       });
     }
     window.addEventListener('keydown', useShortcut);
     return () => window.removeEventListener('keydown', useShortcut);
-  }, [phase]);
+  }, [preview, logOpen]);
+
+  useLayoutEffect(() => {
+    if (!focusSkills.current) return;
+    focusSkills.current = false;
+    skillArea.current?.querySelector('button')?.focus({ preventScroll: true });
+  }, [match]);
+
+  function closeLog() {
+    setLogOpen(false);
+    logToggle.current?.focus({ preventScroll: true });
+  }
+
+  function rematch() {
+    focusSkills.current = true;
+    setMatch(startMatch(creature, moves, opponent));
+    setLogOpen(false);
+  }
+
+  const result = phase === 'win' ? '挑戰成功！' : phase === 'loss' ? '挑戰失敗。' : undefined;
+  useLayoutEffect(() => {
+    if (preview) exitButton.current?.focus({ preventScroll: true });
+  }, [preview]);
+  const exitLabel = preview || result ? '回大廳' : '撤退';
+  return <main className="duel-battle" aria-label={preview ? '競技預覽' : 'Boss 戰'} onKeyDown={event => {
+    if (event.key === 'Escape' && logOpen) { event.preventDefault(); closeLog(); }
+  }}>
+    <div className="duel-stage">
+      <Arena match={match} preview={preview} />
+      {logOpen && <BattleLog match={match} close={closeLog} />}
+    </div>
+    <section className="duel-dock" aria-label="對戰操作">
+      <div className="duel-dock-inner">
+        <div className="duel-ticker">
+          <p aria-live="polite" aria-atomic="true">
+            {result && <strong>{result}</strong>}
+            <span>{preview ? '好友對戰尚未開放。' : match.log[0].text}</span>
+          </p>
+          {!preview && <button ref={logToggle} className="duel-log-toggle" type="button" aria-label="戰鬥紀錄"
+            aria-expanded={logOpen} aria-controls={logOpen ? 'duel-battle-log' : undefined}
+            onClick={() => { if (logOpen) closeLog(); else setLogOpen(true); }}>
+            <Icon name="book" /> 紀錄
+          </button>}
+        </div>
+        <div className="duel-dock-actions">
+          <div className="duel-dock-skills" ref={skillArea}>
+            {result ? <button className="duel-primary" type="button" onClick={rematch}>
+              <Icon name="restart" /> 再挑戰一次
+            </button> : <SkillSlots moves={availableMoves(match.player)[0] === struggle ? [struggle] : match.player.moves}
+              pp={match.player.pp} locked={preview || phase !== 'player'}
+              choose={move => setMatch(current => actInMatch(current, 'player', move.id))} />}
+          </div>
+          <button ref={exitButton} className="duel-dock-exit" type="button" title={exitLabel} aria-label={exitLabel} onClick={back}>
+            <Icon name="back" /><span>{exitLabel}</span>
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>;
+}
+
+export function CreatureDuel() {
+  const [view, setView] = useState<View>('lobby');
+  const [creature, setCreature] = useState(readStarter);
+  const [loadouts, setLoadouts] = useState(readLoadouts);
+  const app = useRef<HTMLDivElement>(null);
+  const focusView = useRef(false);
+  const equipped = loadouts[creature.id];
+  const moves = equipped.map(id => creature.moves.find(move => move.id === id)!);
+
+  useLayoutEffect(() => {
+    if (!focusView.current) return;
+    focusView.current = false;
+    if (view === 'lobby' || view === 'bag') {
+      app.current?.querySelector<HTMLElement>('main [tabindex="-1"]')?.focus({ preventScroll: true });
+    }
+  }, [view]);
+
+  function open(next: View) {
+    focusView.current = true;
+    setView(next);
+  }
+
+  const back = () => open('lobby');
 
   function changeCreature(option: Creature) {
     setCreature(option);
-    setSelectedSlot(0);
-    setNotice('');
+    saveStarter(option);
   }
 
-  function equip(id: string) {
-    const updated = { ...loadouts, [creature.id]: equipMove(equipped, selectedSlot, id) };
+  function equip(slot: number, id: string) {
+    const updated = { ...loadouts, [creature.id]: equipMove(equipped, slot, id) };
     setLoadouts(updated);
     saveLoadouts(updated);
-    setNotice(`欄位 ${selectedSlot + 1}已裝備${creature.moves.find(move => move.id === id)!.name}。`);
   }
 
-  function play() {
-    focusCommands.current = true;
-    setMatch(startMatch(creature, moves));
-    setPanelOpen(false);
-  }
-
-  useLayoutEffect(() => {
-    if (!focusCommands.current) return;
-    focusCommands.current = false;
-    commandHeading.current?.focus({ preventScroll: true });
-  }, [match]);
-
-  function back() {
-    focusCommands.current = true;
-    setMatch(undefined);
-    setNotice('');
-    setPanelOpen(true);
-  }
-
-  const status = phase === 'win' ? '練習戰勝利！' : phase === 'loss' ? '練習戰落敗。'
-    : phase === 'rival' ? '對手正在準備出招…' : '選擇技能出招';
-  const panelLabel = match ? '戰鬥紀錄' : '戰前背包';
-  return <div className="duel-app">
-    <header className="duel-top">
-      <GameReturnLink />
-      <h1>山溪精靈對戰</h1>
-      <span className="duel-mode"><Icon name="spark" /> 單人練習</span>
-      <button className="duel-panel-toggle" type="button" aria-controls="duel-panel" aria-expanded={panelOpen}
-        onClick={() => setPanelOpen(open => !open)}>
-        <Icon name={panelOpen ? 'back' : match ? 'book' : 'folder'} />
-        {panelOpen ? '回戰場' : panelLabel}
-      </button>
-    </header>
-    <main className="duel-layout" data-panel-open={panelOpen} data-preparing={!match}>
-      <div className="duel-field" ref={field}>
-        <Arena match={scene} preparing={!match} />
-        <section className="duel-commands" aria-labelledby="duel-commands-title">
-          <header>
-            <h2 id="duel-commands-title" tabIndex={-1} ref={commandHeading}>{match ? '出招指令' : '已裝備技能'}</h2>
-            <span>{match ? '鍵盤 1–4' : '選一個欄位，再從背包換招'}</span>
-          </header>
-          <div className="duel-slots">
-            {(exhausted ? [struggle] : moves).map((move, index) => {
-              const remaining = match && move !== struggle ? match.player.pp[move.id] : undefined;
-              const unavailable = Boolean(match && (phase !== 'player' || remaining === 0));
-              return <button type="button" key={index} aria-pressed={!match ? selectedSlot === index : undefined}
-                data-element={move.element} aria-disabled={unavailable || undefined}
-                aria-label={`${index + 1}，${move.name}${remaining === undefined ? '' : `，PP ${remaining}/${move.pp}`}`}
-                title={move.description} onClick={() => {
-                  if (match) setMatch(current => current ? actInMatch(current, 'player', move.id) : current);
-                  else { setSelectedSlot(index); setNotice(''); }
-                }}>
-                <span className="duel-key">{index + 1}</span>
-                <MoveInfo move={move} remaining={remaining ?? (match ? undefined : move.pp)} />
-              </button>;
-            })}
-          </div>
-          <p className="duel-battle-status" aria-live="polite" aria-atomic="true">
-            {match ? `${match.log[0].text} ${status}` : notice}
-          </p>
-        </section>
-      </div>
-      {match ? <BattleLog match={match} rematch={play} back={back} /> :
-        <Backpack creature={creature} selectedSlot={selectedSlot} equipped={equipped} changeCreature={changeCreature} equip={equip} start={play} />}
-    </main>
+  return <div ref={app} className="duel-app">
+    {view === 'lobby' && <DuelLobby creature={creature} open={open} />}
+    {view === 'bag' && <BackpackView creature={creature} moves={moves} changeCreature={changeCreature} save={equip} back={back} />}
+    {(view === 'boss' || view === 'versus') &&
+      <BattleView key={view} creature={creature} moves={moves} preview={view === 'versus'} back={back} />}
   </div>;
 }

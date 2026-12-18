@@ -57,9 +57,32 @@ export const creatures: Creature[] = [
   ] },
 ];
 
+export const forestBoss: Creature = {
+  id: 'forestshield', name: '森盾甲獸', element: 'grass', hp: 136, moves: [
+    attack('root-sweep', '根鬚橫掃', 'grass', 8, 12, '掃出纏地的根鬚。'),
+    attack('bark-bash', '森甲撞擊', 'neutral', 8, 12, '用厚重的甲殼撞擊。'),
+    attack('forest-quake', '森盾震地', 'grass', 12, 2, '將力道灌入腳下，引發震動。'),
+    guard,
+  ],
+};
+
 export type Loadouts = Record<string, string[]>;
 const loadoutKey = 'knowledge-114:creature-duel:loadouts';
+const starterKey = 'knowledge-114:creature-duel:starter';
 export const defaultMoves = (creature: Creature) => creature.moves.slice(0, 4);
+
+export function readStarter(): Creature {
+  try {
+    const id = window.localStorage.getItem(starterKey);
+    return creatures.find(creature => creature.id === id) ?? creatures[0];
+  } catch {
+    return creatures[0];
+  }
+}
+
+export function saveStarter(creature: Creature) {
+  try { window.localStorage.setItem(starterKey, creature.id); } catch { /* 可在本頁選擇出戰精靈 */ }
+}
 
 export function readLoadouts(): Loadouts {
   let saved: unknown;
@@ -110,8 +133,7 @@ function fighter(creature: Creature, moves: Move[]): Fighter {
   return { creature, hp: creature.hp, guarded: false, moves, pp: Object.fromEntries(moves.map(move => [move.id, move.pp])) };
 }
 
-export function startMatch(creature: Creature, moves: Move[]): Match {
-  const rival = rivalFor(creature);
+export function startMatch(creature: Creature, moves: Move[], rival: Creature): Match {
   return {
     player: fighter(creature, moves), rival: fighter(rival, defaultMoves(rival)),
     turn: 1, phase: 'player', log: [{ id: 0, text: `${creature.name}和${rival.name}登場了！` }],
