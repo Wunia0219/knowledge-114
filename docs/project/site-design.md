@@ -15,6 +15,10 @@
 
 遊戲、實驗與素材選單支援左右按鈕、拖曳與觸控滑動。木雕按鈕與獨立紙卡的輸出方式見[選單美術腳本](../../scripts/prepare-lobby-game-art.py)。活動目錄另有搜尋和分頁，[活動元件](../../src/app/Activities.tsx)管理分類與預覽數量。
 
+## 遊戲視窗
+
+從遊戲入口進入後，遊戲頁面立即占滿瀏覽器的可視區域。頁面本身鎖定水平與垂直捲動。切換直式、橫式或縮小視窗時，遊戲畫面與控制項應縮放或重新排版，讓必要操作留在視窗內。
+
 ## 字體與美術
 
 木牌刻字由 Fraktur 英文及簡語生活體中文組成。執行 `python scripts/draw-guild-wordmark.py NotoSansMath-Regular.ttf AbbrFesFont.ttf` 重建透明原稿。

@@ -18,7 +18,7 @@ function Entry({ item }: { item: Activity }) {
 }
 
 function ActivityShelf({ category, moreHref }: { category: ActivityCategory; moreHref: string }) {
-  const previewSize = category.id === 'games' ? 4 : 3;
+  const previewSize = category.id === 'games' ? 5 : 3;
   const track = useRef<HTMLUListElement>(null);
   const [position, setPosition] = useState({ canGoLeft: false, canGoRight: false });
   const trackId = category.id + '-activities';

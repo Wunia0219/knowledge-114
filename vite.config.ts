@@ -2,6 +2,7 @@ import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
 import { readdirSync } from 'node:fs';
 import { pageRoutes } from './src/page-routes.ts';
+import { gameEntrances } from './src/content/gameEntrances.ts';
 import { teacherDev } from './scripts/teacher-dev.ts';
 
 const pages = readdirSync(new URL('./pages/', import.meta.url)).filter(file => file.endsWith('.html')).sort();
@@ -21,7 +22,7 @@ export default defineConfig(({ command, mode }) => ({
     apply: 'build',
     transformIndexHtml(_html, { path }) {
       // Pixi 的 WebGL 著色器需要動態產生函式。限制跟著 HTML，涵蓋短網址和舊入口。
-      const pixi = /^\/pages\/(magic-workshop|side-scroller|detective-golden-owl|spot-the-difference)\.html$/.test(path);
+      const pixi = gameEntrances.some(({ path: id }) => path === `/pages/${id}.html`);
       return [{ tag: 'meta', injectTo: 'head-prepend', attrs: {
         'http-equiv': 'Content-Security-Policy',
         content: `script-src 'self'${pixi ? " 'unsafe-eval'" : ""}; object-src 'none'; base-uri 'none'`,

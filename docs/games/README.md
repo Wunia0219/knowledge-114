@@ -4,6 +4,7 @@
 
 | 主題 | 內容 | 文件 |
 | --- | --- | --- |
+| 山溪精靈對戰 | 戰前配招與御三家單人練習戰 | [玩法與素材](creature-duel/design.md) |
 | 魔法工坊 | 量取魔力液與居民委託 | [玩法](magic-workshop/design.md) · [場景美術](magic-workshop/art.md) · [角色](magic-workshop/characters.md) |
 | 魔法禁書庫 | 米洛固定前進、一段跳與紅藍混色，找出傳送出口 | [遊戲設計](side-scroller/design.md) |
 | 大耳狗來找碴 | 獨立名畫主題；單人找碴與同裝置分組競賽 | [遊戲設計與美術](spot-the-difference/design.md) |
